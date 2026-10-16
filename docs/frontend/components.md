@@ -54,6 +54,10 @@ Source for all rows: shadcn/ui `shadcn@4.21.4`, Base UI variant (`base-nova`), M
 | Skeleton | Adopted | none | Hide it from assistive technology when it is only decoration |
 | Spinner | Adopted | none | Announce the busy state where it matters (decision 48) |
 | Alert Dialog | Adopted (Base UI) | none | Used for the session warning: focus inside, returns to the page on close; Escape means "I am here" |
+| Dropdown Menu | Adopted (Base UI) | Items 44 px high, text 16 px | Used for the account menu; every item reachable by keyboard |
+| Sheet | Adopted (Base UI) | Close label from our texts | Navigation panel on a narrow screen |
+| Breadcrumb | Adopted (Base UI) | Labels from our texts | Ready; used when pages of a site exist |
+| Tooltip | Adopted (Base UI) | Text 14 px | Needs `TooltipProvider`, mounted in `AppLayout` |
 | Sonner (toaster) | Adopted | Follows our theme module instead of a Next.js theme package | A toast is never the only confirmation (decision 46) |
 
 ## Blocks
@@ -70,6 +74,9 @@ Source for all rows: shadcn/ui `shadcn@4.21.4`, Base UI variant (`base-nova`), M
 | PasswordInput | `components/app/` | A password field with a show/hide control; never blocks pasting |
 | LoginForm | `features/auth/` | The sign-in form: checked when sent, nothing cleared, one request at a time |
 | ChangePasswordForm | `features/auth/` | The mandatory first password change: no confirmation field (the password can be shown), the server says why a password is refused |
+| SkipLink | `components/app/` | First stop of the keyboard, leads past the header to the content |
+| PageHeader | `components/app/` | Breadcrumb, the single `h1` of the page, and its actions |
+| AppLayout, MainNav, MobileNav, UserMenu | `app/`, `features/shell/` | The shell: skip link, header, navigation, account menu with theme and sign-out, focus moved to the content on each page change |
 | SessionWatcher | `features/auth/` | Keeps the session alive while the person works, warns two minutes before the end with a countdown, follows the other tabs |
 
 ## What the command-line tool added that we did not keep

@@ -62,6 +62,11 @@ async function signIn(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Se connecter' }))
 }
 
+async function signOutFromMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Menu du compte, Khawla' }))
+  await user.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }))
+}
+
 describe('routes', () => {
   beforeEach(() => setLoginReason(undefined))
   afterEach(() => vi.unstubAllGlobals())
@@ -154,7 +159,7 @@ describe('routes', () => {
     await screen.findByRole('heading', { level: 1, name: 'Mes chantiers' })
     client.setQueryData(['projects'], [{ name: 'Chantier confidentiel' }])
 
-    await user.click(screen.getByRole('button', { name: 'Se déconnecter' }))
+    await signOutFromMenu(user)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Vous avez été déconnecté.')
@@ -173,7 +178,7 @@ describe('routes', () => {
       }),
     )
 
-    await user.click(screen.getByRole('button', { name: 'Se déconnecter' }))
+    await signOutFromMenu(user)
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Connexion' })).toBeInTheDocument()
     expect(client.getQueryData(['session'])).toBeNull()

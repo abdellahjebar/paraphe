@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, Outlet, type RouteObject } from 'react-router'
+import { AppLayout } from '@/app/AppLayout'
 import {
   RedirectIfSignedIn,
   RequireSession,
@@ -35,8 +36,9 @@ export const routes: RouteObject[] = [
       {
         element: <RequireSession />,
         children: [
+          // A focused step, without the navigation: nothing else is possible until it is done.
           { path: PASSWORD_PATH, element: <ChangePasswordPage /> },
-          { path: HOME_PATH, element: <ProjectsPage /> },
+          { element: <AppLayout />, children: [{ path: HOME_PATH, element: <ProjectsPage /> }] },
         ],
       },
       { path: '/relecture/:token', element: <ReviewPage /> },

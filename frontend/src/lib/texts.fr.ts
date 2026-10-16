@@ -12,6 +12,9 @@ export const COMMON = {
   errorPrefix: 'Erreur : ',
   errorSummaryTitle: 'Certains champs sont à corriger',
   loading: 'Chargement en cours',
+  close: 'Fermer',
+  more: 'Plus de pages',
+  breadcrumb: 'Fil d’Ariane',
 } as const
 
 export const LOGIN = {
@@ -72,4 +75,19 @@ export const SESSION_WARNING = {
     'Pour votre sécurité, la session se ferme après un moment sans activité. Elle se terminera dans',
   stay: 'Rester connecté',
   signOut: 'Se déconnecter',
+} as const
+
+export const SHELL = {
+  skipToContent: 'Aller au contenu',
+  mainNavigation: 'Navigation principale',
+  home: 'Paraphe, retour à l’accueil',
+  openMenu: 'Ouvrir le menu',
+  menuTitle: 'Menu',
+  projects: 'Chantiers',
+  userMenu: 'Menu du compte',
+  signedInAs: 'Connecté en tant que',
+  theme: 'Thème',
+  themeLight: 'Clair',
+  themeDark: 'Sombre',
+  themeSystem: 'Système',
 } as const
