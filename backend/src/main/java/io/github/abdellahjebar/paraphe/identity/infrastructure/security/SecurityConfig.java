@@ -53,7 +53,8 @@ class SecurityConfig {
 
     /** The built web interface: the entry page, its assets and the routes it handles itself. */
     static final String[] APP_SHELL = {
-            "/", "/index.html", "/favicon.ico", "/assets/**", "/connexion", "/projets", "/projets/**"
+            "/", "/index.html", "/favicon.ico", "/theme-init.js", "/assets/**", "/connexion", "/mot-de-passe", "/projets",
+            "/projets/**"
     };
 
     /**

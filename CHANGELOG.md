@@ -6,6 +6,10 @@ All notable changes. Format follows Keep a Changelog; versions are not tagged ye
 
 ### Added
 
+- **One artifact**: `./mvnw package` builds the web interface (`npm ci --ignore-scripts`, type check, Vite build)
+  and packages it in the jar; one server serves the interface and the API from one origin. Files with a
+  fingerprint are cached for a year, the entry page and the reviewer page are never stored, and an unknown
+  address shows the interface's own "page not found" with its real 403/404 status.
 - **Review domain**: expected reviewers, opinions, status derived from the effect of each opinion.
 - **Audit journal**: append-only, refused at database level (update, delete, truncate).
 - **Projects**: work packages, participants with role and specialty, configurable statuses with an

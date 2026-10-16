@@ -33,6 +33,20 @@ export PARAPHE_BOOTSTRAP_PASSWORD='a long passphrase of your own'
 ./mvnw spring-boot:run
 ```
 
+## One build, one server
+
+`./mvnw package` also builds the web interface (Node 22+ and npm are needed) and puts it in the jar, so
+the whole product starts with one command and answers on one address:
+
+```
+./mvnw package
+java -jar target/paraphe-backend-0.0.1-SNAPSHOT.jar
+```
+
+`-Dskip.frontend=true` skips the interface (backend work only; `./mvnw test` never builds it). While working on
+the interface itself, `npm run dev` in `frontend/` serves it with hot reload and forwards `/api` and `/r/` to
+the backend on 8080.
+
 On the first start, with no account in the database, the account above is created. The password is
 read, hashed and never printed. Leaving the variables in place on later starts is harmless.
 

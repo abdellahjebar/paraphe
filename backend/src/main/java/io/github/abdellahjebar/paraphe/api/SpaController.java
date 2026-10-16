@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Hidden
 class SpaController {
 
-    @GetMapping({"/", "/connexion", "/projets", "/projets/**", "/relecture/{token}"})
+    @GetMapping({"/", "/connexion", "/mot-de-passe", "/projets", "/projets/**", "/relecture/{token}"})
     String entryPage() {
         return "forward:/index.html";
     }

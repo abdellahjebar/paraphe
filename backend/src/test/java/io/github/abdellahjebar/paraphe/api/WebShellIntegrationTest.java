@@ -16,7 +16,7 @@ class WebShellIntegrationTest extends ApiTestBase {
 
     @Test
     void interfaceRoutesAnswerWithTheEntryPage() throws Exception {
-        for (String path : new String[] {"/", "/connexion", "/projets", "/projets/abc/suivi"}) {
+        for (String path : new String[] {"/", "/connexion", "/mot-de-passe", "/projets", "/projets/abc/suivi"}) {
             mvc.perform(get(path)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
         }
     }
