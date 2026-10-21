@@ -46,7 +46,7 @@ latest revision of a drawing.
 
 | Increment | Goal | State |
 |---|---|---|
-| MVP 1 | Replace the Excel sheet: upload, secure links, opinions, revisions, dashboard, audit trail | Backend complete, frontend to do |
+| MVP 1 | Replace the Excel sheet: upload, secure links, opinions, revisions, dashboard, audit trail | Backend complete, frontend foundations done (sign-in, session, shell), business screens to do |
 | MVP 2 | Reminders, due dates, reserves to lift and follow, attachments to observations | Planned |
 | MVP 3 | Exports for site meetings, several projects, annotations on drawings | Planned |
 
@@ -56,8 +56,11 @@ Details in [docs/product/roadmap.md](docs/product/roadmap.md).
 
 The backend of MVP 1 is built and tested end to end (accounts, projects,
 documents and revisions, review links, opinions, dashboard, audit trail, HTTP
-API with a generated OpenAPI contract). The web interface, the import of an
-existing spreadsheet and deployment are still to do. The product is designed
+API with a generated OpenAPI contract). The web interface has its foundations
+(sign-in, password change, session handling, application shell, one build served
+by the backend); the screens of the workflow (follow-up, sending a revision, the
+reviewer page), the import of an existing spreadsheet and deployment are still
+to do. The product is designed
 around the real workflow of a contractor on a heritage restoration site in
 Morocco.
 
@@ -71,7 +74,8 @@ Morocco.
 | Architecture and decisions | [docs/architecture/overview.md](docs/architecture/overview.md), [docs/architecture/adr/](docs/architecture/adr/) |
 | API | [docs/api/conventions.md](docs/api/conventions.md), [docs/api/openapi.json](docs/api/openapi.json) |
 | Security model | [docs/security.md](docs/security.md) |
-| Run it locally | [docs/ops/local-setup.md](docs/ops/local-setup.md) |
+| Web interface design decisions | [docs/frontend/design-decisions.md](docs/frontend/design-decisions.md) |
+| Run it locally (`./mvnw package` builds the interface into one jar) | [docs/ops/local-setup.md](docs/ops/local-setup.md) |
 
 ## Authors
 
