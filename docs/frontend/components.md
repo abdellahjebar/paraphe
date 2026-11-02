@@ -65,6 +65,7 @@ Source for all rows: shadcn/ui `shadcn@4.21.4`, Base UI variant (`base-nova`), M
 | Block | Decision | Note |
 |---|---|---|
 | `login-05` (shadcn registry, supplied by the owner, read in full on 2026-11-02) | **Adopted for the sign-in page** | Kept: the layout, a centred narrow column (name, title, one line of help, fields, button). Changed: the password field is added, the social buttons, the "Sign up" link and the terms notice are removed, every text comes from `texts.fr.ts`, `cn` and the registry's icon component are not used. The block is stored unchanged, with its provenance, in `frontend/third-party/shadcn-login-05/`; the page is `routes/LoginPage.tsx` and `features/auth/LoginForm.tsx`. |
+| `signup-04` (shadcn registry, supplied by the owner, read in full on 2026-11-02) | **Adopted for the page where a new account chooses its password** | Kept: the layout idea (one form centred on the page), shared with the sign-in page. Changed: no image column, no e-mail field, no second password field (decision 42), no social buttons, no terms notice, no "8 characters" rule (the server requires 15 and says why), every text from `texts.fr.ts`. Stored unchanged, with its provenance, in `frontend/third-party/shadcn-signup-04/`; the page is `routes/ChangePasswordPage.tsx` with `features/auth/ChangePasswordForm.tsx`. |
 
 ## Our own components
 
