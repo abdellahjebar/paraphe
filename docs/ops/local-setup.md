@@ -90,6 +90,11 @@ npm run e2e                                   # about two minutes: one scenario 
 The accounts are created once, so start again from an empty database for each run:
 `docker compose down -v`, then `docker compose up -d`.
 
+To check the packaged jar instead of the development server (headers, cache, content security policy), build and start it
+(`./mvnw package`, then `java -jar target/paraphe-backend-0.0.1-SNAPSHOT.jar` with the same variables) and run the tests with
+`E2E_BASE_URL=http://localhost:8080 E2E_SERVED_BUILD=1 npm run e2e`. That is what the CI does; see [ci.md](ci.md).
+The tests also include an accessibility check with axe, in the light and the dark theme, on every page the interface offers.
+
 ## The two database roles
 
 | Role | Used by | Can |
