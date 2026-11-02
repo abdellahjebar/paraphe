@@ -7,6 +7,7 @@ import { useDocumentTitle } from '@/lib/useDocumentTitle'
 
 const NOTICES = { ended: SESSION.ended, signedOut: SESSION.signedOut } as const
 
+/** The page of the shadcn block `login-05`: one centred column, narrow, on the page background. */
 export function LoginPage() {
   useDocumentTitle(LOGIN.pageTitle)
   const navigate = useNavigate()
@@ -14,8 +15,8 @@ export function LoginPage() {
   const notice = state?.reason ? NOTICES[state.reason] : undefined
 
   return (
-    <main className="flex min-h-svh items-center justify-center p-6">
-      <div className="w-full max-w-sm space-y-4">
+    <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
+      <div className="flex w-full max-w-sm flex-col gap-6">
         {notice && (
           <Alert role="status">
             <AlertDescription>{notice}</AlertDescription>
