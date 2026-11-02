@@ -1,0 +1,242 @@
+[
+  {
+    "description": "Texte principal sur la page",
+    "foreground": "color.text.primary",
+    "background": "color.surface.page",
+    "minimum": 12.0
+  },
+  {
+    "description": "Texte principal sur surface",
+    "foreground": "color.text.primary",
+    "background": "color.surface.raised",
+    "minimum": 12.0
+  },
+  {
+    "description": "Texte secondaire sur survol (le plus exigeant)",
+    "foreground": "color.text.secondary",
+    "background": "color.surface.hover",
+    "minimum": 7.0
+  },
+  {
+    "description": "Texte tertiaire sur survol (le plus exigeant)",
+    "foreground": "color.text.tertiary",
+    "background": "color.surface.hover",
+    "minimum": 4.5
+  },
+  {
+    "description": "Bordure de champ sur la page (1.4.11)",
+    "foreground": "color.border.field",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "Bordure de champ sur surface (1.4.11)",
+    "foreground": "color.border.field",
+    "background": "color.surface.raised",
+    "minimum": 3.0
+  },
+  {
+    "description": "Anneau de focus sur la page (1.4.11)",
+    "foreground": "color.focus.ring",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "Anneau de focus sur surface (1.4.11)",
+    "foreground": "color.focus.ring",
+    "background": "color.surface.raised",
+    "minimum": 3.0
+  },
+  {
+    "description": "Texte du bouton principal",
+    "foreground": "color.action.primary.text",
+    "background": "color.action.primary.bg",
+    "minimum": 7.0
+  },
+  {
+    "description": "Texte du bouton principal au survol",
+    "foreground": "color.action.primary.text",
+    "background": "color.action.primary.bg-hover",
+    "minimum": 7.0
+  },
+  {
+    "description": "Texte du bouton principal press\u00e9",
+    "foreground": "color.action.primary.text",
+    "background": "color.action.primary.bg-pressed",
+    "minimum": 4.5
+  },
+  {
+    "description": "Fond du bouton principal sur la page (identification)",
+    "foreground": "color.action.primary.bg",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat accepted : texte sur son fond",
+    "foreground": "color.status.accepted.text",
+    "background": "color.status.accepted.bg",
+    "minimum": 7.0
+  },
+  {
+    "description": "\u00c9tat accepted : texte sur la page",
+    "foreground": "color.status.accepted.text",
+    "background": "color.surface.page",
+    "minimum": 4.5
+  },
+  {
+    "description": "\u00c9tat accepted : rep\u00e8re sur la page",
+    "foreground": "color.status.accepted.mark",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat accepted : rep\u00e8re sur son fond",
+    "foreground": "color.status.accepted.mark",
+    "background": "color.status.accepted.bg",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat accepted : rep\u00e8re sur surface",
+    "foreground": "color.status.accepted.mark",
+    "background": "color.surface.raised",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat pending : texte sur son fond",
+    "foreground": "color.status.pending.text",
+    "background": "color.status.pending.bg",
+    "minimum": 7.0
+  },
+  {
+    "description": "\u00c9tat pending : texte sur la page",
+    "foreground": "color.status.pending.text",
+    "background": "color.surface.page",
+    "minimum": 4.5
+  },
+  {
+    "description": "\u00c9tat pending : rep\u00e8re sur la page",
+    "foreground": "color.status.pending.mark",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat pending : rep\u00e8re sur son fond",
+    "foreground": "color.status.pending.mark",
+    "background": "color.status.pending.bg",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat pending : rep\u00e8re sur surface",
+    "foreground": "color.status.pending.mark",
+    "background": "color.surface.raised",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat attention : texte sur son fond",
+    "foreground": "color.status.attention.text",
+    "background": "color.status.attention.bg",
+    "minimum": 7.0
+  },
+  {
+    "description": "\u00c9tat attention : texte sur la page",
+    "foreground": "color.status.attention.text",
+    "background": "color.surface.page",
+    "minimum": 4.5
+  },
+  {
+    "description": "\u00c9tat attention : rep\u00e8re sur la page",
+    "foreground": "color.status.attention.mark",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat attention : rep\u00e8re sur son fond",
+    "foreground": "color.status.attention.mark",
+    "background": "color.status.attention.bg",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat attention : rep\u00e8re sur surface",
+    "foreground": "color.status.attention.mark",
+    "background": "color.surface.raised",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat blocked : texte sur son fond",
+    "foreground": "color.status.blocked.text",
+    "background": "color.status.blocked.bg",
+    "minimum": 7.0
+  },
+  {
+    "description": "\u00c9tat blocked : texte sur la page",
+    "foreground": "color.status.blocked.text",
+    "background": "color.surface.page",
+    "minimum": 4.5
+  },
+  {
+    "description": "\u00c9tat blocked : rep\u00e8re sur la page",
+    "foreground": "color.status.blocked.mark",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat blocked : rep\u00e8re sur son fond",
+    "foreground": "color.status.blocked.mark",
+    "background": "color.status.blocked.bg",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat blocked : rep\u00e8re sur surface",
+    "foreground": "color.status.blocked.mark",
+    "background": "color.surface.raised",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat neutral : texte sur son fond",
+    "foreground": "color.status.neutral.text",
+    "background": "color.status.neutral.bg",
+    "minimum": 7.0
+  },
+  {
+    "description": "\u00c9tat neutral : texte sur la page",
+    "foreground": "color.status.neutral.text",
+    "background": "color.surface.page",
+    "minimum": 4.5
+  },
+  {
+    "description": "\u00c9tat neutral : rep\u00e8re sur la page",
+    "foreground": "color.status.neutral.mark",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat neutral : rep\u00e8re sur son fond",
+    "foreground": "color.status.neutral.mark",
+    "background": "color.status.neutral.bg",
+    "minimum": 3.0
+  },
+  {
+    "description": "\u00c9tat neutral : rep\u00e8re sur surface",
+    "foreground": "color.status.neutral.mark",
+    "background": "color.surface.raised",
+    "minimum": 3.0
+  },
+  {
+    "description": "Retard (ambre plein) : texte sur fond",
+    "foreground": "color.status.attention-strong.text",
+    "background": "color.status.attention-strong.bg",
+    "minimum": 7.0
+  },
+  {
+    "description": "Signature de marque sur la page",
+    "foreground": "color.brand.signature",
+    "background": "color.surface.page",
+    "minimum": 3.0
+  },
+  {
+    "description": "Signature de marque sur le carr\u00e9 encre de l'ic\u00f4ne",
+    "foreground": "color.brand.signature-on-ink",
+    "background": "color.ref.neutre.l20",
+    "minimum": 4.5
+  }
+]

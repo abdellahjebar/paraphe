@@ -4,6 +4,18 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
+// The content security policy forbids anything that is not our own origin, so the code must not name one.
+const URL_RULE = {
+  selector: 'Literal[value=/^(https?:)?\\/\\/(?!localhost)[a-z0-9]/]',
+  message: 'No external URL in the code: the content security policy only allows our own origin.',
+}
+// A colour is chosen in the design tokens (tokens/generate_tokens.py), never written in a component.
+const COLOUR_RULE = {
+  selector: 'Literal[value=/#[0-9a-fA-F]{3,8}\\b/]',
+  message:
+    'No colour written in the code: use a design token (a role such as bg-card, or var(--color-text-primary)).',
+}
+
 export default tseslint.config(
   {
     ignores: [
@@ -28,14 +40,7 @@ export default tseslint.config(
       '@typescript-eslint/consistent-type-imports': 'error',
       // The shadcn CLI adds these; we use our own cn() and our own theme. See docs/frontend/components.md.
       'no-restricted-imports': ['error', { paths: ['cn', 'next-themes', 'shadcn'] }],
-      // The content security policy forbids anything that is not our own origin, so the code must not name one.
-      'no-restricted-syntax': [
-        'error',
-        {
-          selector: 'Literal[value=/^(https?:)?\\/\\/(?!localhost)[a-z0-9]/]',
-          message: 'No external URL in the code: the content security policy only allows our own origin.',
-        },
-      ],
+      'no-restricted-syntax': ['error', URL_RULE, COLOUR_RULE],
     },
   },
   {
@@ -89,5 +94,7 @@ export default tseslint.config(
   {
     files: ['**/*.test.{ts,tsx}', 'src/test/**'],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
+    // A test may name a colour (to check one): only the external URL rule stays.
+    rules: { 'no-restricted-syntax': ['error', URL_RULE] },
   },
 )

@@ -15,16 +15,13 @@ import { Toaster } from '@/components/ui/sonner'
 import { applyTheme, saveTheme, type Theme } from '@/lib/theme/theme'
 import { useThemeChoice } from '@/lib/theme/useTheme'
 
-// Tailwind only generates classes that appear in full in the source, so no class name is built from a variable.
-const STATES = [
-  ['Approuvé', 'bg-status-approved-soft text-status-approved'],
-  ['Approuvé avec réserves', 'bg-status-reserves-soft text-status-reserves'],
-  ['En attente', 'bg-status-pending-soft text-status-pending'],
-  ['À reprendre', 'bg-status-revise-soft text-status-revise'],
-  ['Pris acte', 'bg-status-info-soft text-status-info'],
-  ['Non envoyé', 'bg-status-neutral-soft text-status-neutral'],
-  ['À relancer', 'bg-status-chase-soft text-status-chase ring-1 ring-status-chase'],
-  ['En retard', 'bg-status-late-soft text-status-late'],
+// The five state families of the design tokens (decision D3). Colours are read from the generated tokens, never written here.
+const FAMILIES = [
+  ['accepted', 'Acquis'],
+  ['pending', 'En cours'],
+  ['attention', 'Attention requise'],
+  ['blocked', 'Bloqué'],
+  ['neutral', 'Informatif'],
 ] as const
 
 const CHOICES: ReadonlyArray<readonly [Theme, string]> = [
@@ -79,12 +76,28 @@ export function ThemeCheck() {
 
       <section aria-labelledby="c-states" className="space-y-3">
         <h2 id="c-states" className="text-xl font-semibold">
-          États (composant à venir : StatusBadge)
+          États : les cinq familles de couleurs (jetons)
         </h2>
-        <ul className="flex flex-wrap gap-3">
-          {STATES.map(([label, classes]) => (
-            <li key={label} className={`rounded-full px-3 py-1 text-sm font-semibold ${classes}`}>
-              {label}
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {FAMILIES.map(([family, label]) => (
+            <li
+              key={family}
+              className="rounded-md border p-3"
+              style={{
+                background: `var(--color-status-${family}-bg)`,
+                borderColor: `var(--color-status-${family}-border)`,
+                color: `var(--color-status-${family}-text)`,
+              }}
+            >
+              <p className="font-semibold">{label}</p>
+              <p className="flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden="true"
+                  className="inline-block size-3 rounded-full"
+                  style={{ background: `var(--color-status-${family}-mark)` }}
+                />
+                repère, fond, bordure et texte du jeu de jetons
+              </p>
             </li>
           ))}
         </ul>
