@@ -1,0 +1,143 @@
+name: Release
+
+# ADR 0007. On every push to main:
+#   1. release-please keeps the version pull request up to date (next SemVer version, CHANGELOG.md). It does not publish:
+#      releases are immutable, so the files must be attached before publication.
+#   2. A pull request opened with the workflow token starts no workflow, so the required checks are started here on the
+#      version pull request's branch (workflow_dispatch is the one event that token may trigger).
+#   3. When the version pull request has just been merged (the version in the manifest has no tag yet), the release is
+#      created as a draft, the jar and the bills of materials are attached with their provenance attestation, then it is
+#      published, which creates the tag vX.Y.Z.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version-pr:
+    name: version pull request
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      # Start the required checks on the version pull request.
+      actions: write
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          skip-github-release: true
+      - name: Start the required checks on the version pull request
+        if: steps.release.outputs.pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+        run: |
+          for workflow in ci.yml codeql.yml conventions.yml; do
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" \
+              || echo "::warning::Could not start $workflow on $BRANCH"
+          done
+
+  publish:
+    name: publish
+    needs: version-pr
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      # Create the release and, on publication, its tag.
+      contents: write
+      # Mark the merged version pull request as published, as release-please would.
+      pull-requests: write
+      # Sign the provenance attestation.
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Is there a version to publish?
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(jq -r '."."' .release-please-manifest.json)"
+          if [ "$version" = "0.0.0" ] || git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+            echo "Nothing to publish (version $version)."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # A draft left by an interrupted run is removed: the release is made again from the start.
+          if gh release view "v$version" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release delete "v$version" --repo "$GITHUB_REPOSITORY" --yes
+          fi
+      - if: steps.version.outputs.publish == 'true'
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - if: steps.version.outputs.publish == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the jar (Maven builds the interface and packages it)
+        if: steps.version.outputs.publish == 'true'
+        run: ./mvnw -B -ntp -DskipTests package
+        working-directory: backend
+      - name: Bills of materials
+        if: steps.version.outputs.publish == 'true'
+        run: |
+          (cd backend && ./mvnw -B -ntp org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json -DoutputName=bom)
+          (cd frontend && npm sbom --sbom-format cyclonedx --omit dev --package-lock-only > ../backend/target/bom-frontend.json)
+      - name: Gather the release files and their notes
+        if: steps.version.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          mkdir -p release
+          jar="$(ls backend/target/paraphe-backend-*.jar | grep -v '\.original$' | head -n 1)"
+          cp "$jar" "release/paraphe-$VERSION.jar"
+          cp backend/target/bom.json "release/paraphe-$VERSION-backend.cdx.json"
+          cp backend/target/bom-frontend.json "release/paraphe-$VERSION-frontend.cdx.json"
+          # The section of this version in CHANGELOG.md, written by release-please.
+          awk -v version="$VERSION" '
+            index($0, "## [" version "]") == 1 { keep = 1; next }
+            keep && /^## / { exit }
+            keep { print }
+          ' CHANGELOG.md > release-notes.md
+          ls -l release
+      - name: Attest the provenance of the release files
+        if: steps.version.outputs.publish == 'true'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*
+      - name: Create the release as a draft, attach the files, then publish it
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v$VERSION" release/* --repo "$GITHUB_REPOSITORY" --draft \
+            --target "$GITHUB_SHA" --title "v$VERSION" --notes-file release-notes.md
+          gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+      - name: Mark the version pull request as published
+        if: steps.version.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh pr list --repo "$GITHUB_REPOSITORY" --state merged --label "autorelease: pending" --json number --jq '.[].number' |
+            while read -r number; do
+              gh pr edit "$number" --repo "$GITHUB_REPOSITORY" --remove-label "autorelease: pending" --add-label "autorelease: tagged"
+            done

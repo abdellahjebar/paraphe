@@ -1,8 +1,8 @@
 # Changelog
 
-All notable changes. Format follows Keep a Changelog; versions are not tagged yet.
+## Before 0.1.0 (written by hand)
 
-## Unreleased
+From 0.1.0 on, each version is written here by release-please from the Conventional Commits (ADR 0007).
 
 ### Added
 

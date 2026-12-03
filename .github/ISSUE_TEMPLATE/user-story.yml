@@ -1,0 +1,35 @@
+name: User story
+description: A feature described from the user's point of view
+labels: ["type:story"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: "As a ..., I want ..., so that ..."
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: "One scenario per line (three to seven): Given ... / When ... / Then ..."
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What this story does not cover.
+  - type: checkboxes
+    id: invest
+    attributes:
+      label: INVEST check
+      description: A story that is too big is split into smaller slices.
+      options:
+        - label: Independent of other stories
+        - label: Negotiable
+        - label: Valuable to the user
+        - label: Estimable
+        - label: Small enough to be finished in one slice
+        - label: Testable with the criteria above
