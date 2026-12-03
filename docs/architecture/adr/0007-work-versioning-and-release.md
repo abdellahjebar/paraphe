@@ -87,6 +87,8 @@ as soon as a second developer joins.
 - Bad: the history of `main` is not linear; it is read with `--first-parent`.
 - Bad: a pull request opened with the workflow token starts no workflow. The release workflow therefore starts the
   required checks on the version pull request itself (`workflow_dispatch`, the one event that token may trigger).
+- Bad: the repository lets workflows open pull requests, which release-please needs for the version pull request;
+  only the release workflow asks for the write permission that uses it.
 - Bad: the root version of `package-lock.json` is not updated by release-please (no effect on `npm ci`).
 - Not available on a personal account: the merge queue (organisations only). Not needed with one developer.
 

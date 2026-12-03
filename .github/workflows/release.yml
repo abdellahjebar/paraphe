@@ -36,11 +36,13 @@ jobs:
           manifest-file: .release-please-manifest.json
           skip-github-release: true
       - name: Start the required checks on the version pull request
-        if: steps.release.outputs.pr
+        # The output is read in the script: an expression on an empty output would fail even when the step is skipped.
+        if: steps.release.outputs.pr != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          PULL_REQUEST: ${{ steps.release.outputs.pr }}
         run: |
+          BRANCH="$(jq -r '.headBranchName' <<< "$PULL_REQUEST")"
           for workflow in ci.yml codeql.yml conventions.yml; do
             gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" \
               || echo "::warning::Could not start $workflow on $BRANCH"
