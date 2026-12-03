@@ -1,0 +1,24 @@
+name: Technical task
+description: Technical work with no direct visible value for the user
+labels: ["type:tech"]
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objective
+      description: Why this work is needed.
+    validations:
+      required: true
+  - type: textarea
+    id: work
+    attributes:
+      label: Work
+      description: One checkbox per step.
+      placeholder: "- [ ] ..."
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How to know it is finished (tests, CI, documentation).

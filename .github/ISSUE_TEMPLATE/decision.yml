@@ -1,0 +1,38 @@
+name: Decision
+description: A choice to study, then record in an ADR
+labels: ["type:adr"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: The question to settle and its context.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options considered
+      description: At least two options, with their advantages and drawbacks.
+      placeholder: |
+        * Option A: ...
+        * Option B: ...
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Criteria
+      description: What matters to decide (cost, risk, maintenance, security...), weighted before the options are scored.
+  - type: dropdown
+    id: reversibility
+    attributes:
+      label: Reversibility
+      description: What would going back cost?
+      options:
+        - Easy
+        - Moderate
+        - Costly
+  - type: input
+    id: deadline
+    attributes:
+      label: Decide before
+      description: The step or the date that forces a decision.
