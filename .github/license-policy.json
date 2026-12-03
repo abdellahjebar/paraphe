@@ -1,0 +1,18 @@
+{
+  "_comment": "Licence policy for the dependencies that ship with Paraphe (production and runtime scope only). Read by .github/scripts/check_licenses.py. A choice between licences (\"A or B\") passes when at least one alternative passes.",
+  "allowed": [
+    "MIT", "ISC", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "CC0-1.0", "Unlicense", "Zlib", "BlueOak-1.0.0"
+  ],
+  "review": [
+    "EPL-1.0", "EPL-2.0", "MPL-2.0", "LGPL-2.1-only", "LGPL-2.1-or-later", "LGPL-3.0-only", "LGPL-3.0-or-later",
+    "CDDL-1.0", "CDDL-1.1", "GPL-2.0-with-classpath-exception"
+  ],
+  "review_note": "Weak copyleft, used here as unmodified libraries. Allowed, but listed in every report so that a change of the project's own licence (still to be decided with the domain expert) is made knowingly.",
+  "denied_prefixes": ["GPL-", "AGPL-", "SSPL-", "CC-BY-NC", "BUSL-", "Commons-Clause"],
+  "aliases": {
+    "Bouncy Castle Licence": "MIT"
+  },
+  "alias_notes": {
+    "Bouncy Castle Licence": "Published by the Bouncy Castle project as an MIT (X11) style licence: https://www.bouncycastle.org/licence.html"
+  }
+}

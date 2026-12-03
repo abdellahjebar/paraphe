@@ -1,0 +1,190 @@
+name: CI
+
+# What must be true before a change is accepted. Four independent checks run side by side; the pull request
+# cannot be merged while one of them fails (set the four as required checks in the repository settings).
+#
+#   backend       compiles, unit tests, integration tests on a real PostgreSQL, architecture rules, API contract
+#   frontend      type check, lint, unit tests, production build
+#   end-to-end    the packaged jar in a real browser: sign-in, session expiry, headers and cache, accessibility
+#   supply-chain  bills of materials (CycloneDX) and the licence gate
+#
+# Actions are pinned to a commit, not a moving tag: a tag can be moved, a commit cannot.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      # The interface is built by the end-to-end job: here only the backend is checked.
+      - name: Test the backend (Testcontainers starts a real PostgreSQL)
+        run: ./mvnw -B -ntp -Dskip.frontend=true verify
+        working-directory: backend
+
+  frontend:
+    name: frontend
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      # Install scripts are never run: a dependency cannot execute code on the machine at install time.
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run lint
+      # Reads backend/src to check that every route of the interface is served and permitted.
+      - run: npm test
+      - run: npm run build
+
+  end-to-end:
+    name: end-to-end
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build the jar (Maven builds the interface and packages it)
+        run: ./mvnw -B -ntp -DskipTests package
+        working-directory: backend
+      - name: Make throw-away credentials for this run
+        run: |
+          for name in E2E_ADMIN_PASSWORD E2E_NEW_PASSWORD; do
+            value="$(openssl rand -hex 16)"
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
+      - name: Start PostgreSQL
+        run: docker compose up -d --wait
+        working-directory: backend
+      - name: Start the application
+        working-directory: backend
+        env:
+          PARAPHE_BOOTSTRAP_EMAIL: admin@exemple.test
+          PARAPHE_BOOTSTRAP_PASSWORD: ${{ env.E2E_ADMIN_PASSWORD }}
+          PARAPHE_ADMIN_CREATE_USER_EMAIL: nouvelle@exemple.test
+          PARAPHE_ADMIN_CREATE_USER_PASSWORD: ${{ env.E2E_NEW_PASSWORD }}
+          PARAPHE_ADMIN_CREATE_USER_DISPLAY_NAME: Nouvelle Personne
+          # Short, so that the session expiry can be seen in a test.
+          SESSION_IDLE_TIMEOUT: 90s
+        run: |
+          nohup java -jar target/paraphe-backend-*.jar > "$RUNNER_TEMP/app.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -sf -o /dev/null http://localhost:8080/connexion; then exit 0; fi
+            sleep 2
+          done
+          echo "The application did not start:"
+          tail -n 80 "$RUNNER_TEMP/app.log"
+          exit 1
+      - name: Install the test browser
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Run the end-to-end tests
+        working-directory: frontend
+        env:
+          E2E_BASE_URL: http://localhost:8080
+          E2E_SERVED_BUILD: '1'
+          E2E_CHANNEL: chromium
+        run: npx playwright test
+      - name: Keep the evidence of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: end-to-end-failure
+          path: |
+            frontend/test-results/
+            ${{ runner.temp }}/app.log
+          retention-days: 7
+
+  supply-chain:
+    name: supply-chain
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - name: Test the licence gate itself
+        run: python3 -m unittest discover -s .github/scripts -t .github/scripts
+      - name: Bill of materials, backend
+        run: ./mvnw -B -ntp org.cyclonedx:cyclonedx-maven-plugin:2.9.1:makeAggregateBom -DoutputFormat=json -DoutputName=bom
+        working-directory: backend
+      - name: Bill of materials, interface (production dependencies only)
+        run: npm sbom --sbom-format cyclonedx --omit dev --package-lock-only > ../backend/target/bom-frontend.json
+        working-directory: frontend
+      - name: Licence gate
+        run: python3 .github/scripts/check_licenses.py backend/target/bom.json backend/target/bom-frontend.json
+      - name: Keep the bills of materials
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: |
+            backend/target/bom.json
+            backend/target/bom-frontend.json
+          retention-days: 90
+
+  dependency-review:
+    name: dependency-review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Refuses a pull request that adds a dependency with a known serious vulnerability or a refused licence.
+      - uses: actions/dependency-review-action@a1d282b36b6f3519aa1f3fc636f609c47dddb294 # v5.0.0
+        with:
+          fail-on-severity: high
+          deny-licenses: GPL-2.0-only, GPL-3.0-only, AGPL-3.0-only, AGPL-3.0-or-later
+          comment-summary-in-pr: never

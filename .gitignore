@@ -21,3 +21,7 @@ frontend/dist/
 frontend/coverage/
 frontend/playwright-report/
 frontend/test-results/
+
+# Python caches (the CI scripts)
+__pycache__/
+*.pyc
