@@ -12,6 +12,12 @@ const ADMIN = {
   email: process.env.E2E_ADMIN_EMAIL ?? 'admin@exemple.test',
   password: process.env.E2E_ADMIN_PASSWORD ?? '',
 }
+// The new account, which must choose its password at first sign-in. The tests below only look at that page: they never
+// change the password, so the end-to-end scenario that does can still use the temporary one.
+const NEWCOMER = {
+  email: process.env.E2E_NEW_EMAIL ?? 'nouvelle@exemple.test',
+  password: process.env.E2E_NEW_PASSWORD ?? '',
+}
 const THEME_KEY = 'paraphe-theme'
 const THEMES = ['light', 'dark'] as const
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
@@ -63,6 +69,31 @@ for (const theme of THEMES) {
     test('sign-in with an error shown has no violation', async ({ page }) => {
       await page.goto('/connexion')
       await page.getByRole('button', { name: 'Se connecter' }).click()
+      await expect(page.getByRole('alert')).toBeVisible()
+
+      expect(await scan(page)).toEqual([])
+    })
+
+    async function signInAsNewcomer(page: Page) {
+      expect(NEWCOMER.password, 'E2E_NEW_PASSWORD must be set').not.toBe('')
+      await page.goto('/connexion')
+      await page.getByLabel('Adresse e-mail').fill(NEWCOMER.email)
+      await page.getByLabel('Mot de passe', { exact: true }).fill(NEWCOMER.password)
+      await page.getByRole('button', { name: 'Se connecter' }).click()
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Choisissez votre mot de passe' }),
+      ).toBeVisible()
+    }
+
+    test('password page for a new account has no violation', async ({ page }) => {
+      await signInAsNewcomer(page)
+
+      expect(await scan(page)).toEqual([])
+    })
+
+    test('password page with an error shown has no violation', async ({ page }) => {
+      await signInAsNewcomer(page)
+      await page.getByRole('button', { name: 'Enregistrer et continuer' }).click()
       await expect(page.getByRole('alert')).toBeVisible()
 
       expect(await scan(page)).toEqual([])
