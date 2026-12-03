@@ -13,8 +13,17 @@ The workflow is [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml).
 | `supply-chain` | A CycloneDX bill of materials for the backend and for the interface's production dependencies; every dependency's licence is checked against `.github/license-policy.json` | 3 min |
 | `dependency-review` | On pull requests only: refuses a new dependency with a known serious vulnerability or a strongly copyleft licence | 1 min |
 
-A pull request should not be merged while one of them fails: set `backend`, `frontend`, `end-to-end` and `supply-chain` as
-required checks in the repository settings (branch protection).
+## The other workflows
+
+| Workflow | What it does |
+|---|---|
+| [`conventions.yml`](../../.github/workflows/conventions.yml) | The title of the pull request and every commit in Conventional Commits format |
+| [`codeql.yml`](../../.github/workflows/codeql.yml) | Static analysis of Java, TypeScript and the workflows, on every pull request, on `main` and every week |
+| [`release.yml`](../../.github/workflows/release.yml) | On `main`: keeps the version pull request up to date; when it is merged, publishes the release with its files and their provenance attestation |
+| [`scorecard.yml`](../../.github/workflows/scorecard.yml) | OpenSSF Scorecard, on `main` and every week |
+
+`main` cannot receive a change while one of the required checks fails (`backend`, `frontend`, `end-to-end`,
+`supply-chain`, `conventions` and CodeQL): see [ADR 0007](../architecture/adr/0007-work-versioning-and-release.md).
 
 ## Decisions
 
@@ -48,6 +57,4 @@ cd .. && python3 .github/scripts/check_licenses.py backend/target/bom.json backe
 
 ## Not covered yet
 
-- **Static analysis of the code** (CodeQL): not enabled, because support for Java 25 has not been checked.
 - **Scanning for secrets in the history**: planned with the security review (step 5.2 of the plan).
-- **The first run on GitHub**: the commands were run locally, but the workflow itself runs for the first time when it is pushed.
