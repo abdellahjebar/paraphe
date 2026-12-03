@@ -62,6 +62,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm run lint
+      # The design tokens are generated: a hand edit, or a generator change that was not run, fails here.
+      - run: npm run tokens:check
       # Reads backend/src to check that every route of the interface is served and permitted.
       - run: npm test
       - run: npm run build

@@ -1,44 +1,40 @@
 @import 'tailwindcss';
 
 /*
- * Source Sans 3 (SIL OFL 1.1, licence in src/assets/fonts/OFL.txt), Latin subset, WOFF2 only, three weights.
- * Self-hosted: nothing is fetched from another origin.
+ * IBM Plex Sans (SIL OFL 1.1, licence in src/assets/fonts/OFL.txt), Latin subset, WOFF2 only, two weights.
+ * Self-hosted: nothing is fetched from another origin. Decision D1 of the brand work: weights 400 and 600 only.
  */
 @font-face {
-  font-family: 'Source Sans 3';
+  font-family: 'IBM Plex Sans';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../assets/fonts/source-sans-3-latin-400-normal.woff2') format('woff2');
+  src: url('../assets/fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2');
 }
 @font-face {
-  font-family: 'Source Sans 3';
+  font-family: 'IBM Plex Sans';
   font-style: normal;
   font-weight: 600;
   font-display: swap;
-  src: url('../assets/fonts/source-sans-3-latin-600-normal.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Source Sans 3';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url('../assets/fonts/source-sans-3-latin-700-normal.woff2') format('woff2');
+  src: url('../assets/fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2');
 }
 
 /*
- * The fallback shown while the font loads. Its size and vertical metrics are tuned to Source Sans 3
- * (measured on the font files) so the text does not jump when the real font arrives.
+ * The fallback shown while the font loads. Its size and vertical metrics are tuned to IBM Plex Sans (measured on the
+ * font files: average width of French text 0.446 em against 0.444 em for Arial, ascent 1.025, descent 0.275) so the
+ * text does not jump when the real font arrives.
  */
 @font-face {
-  font-family: 'Source Sans 3 Fallback';
+  font-family: 'IBM Plex Sans Fallback';
   src: local('Arial'), local('Helvetica Neue'), local('Helvetica');
-  size-adjust: 96%;
-  ascent-override: 106.6%;
-  descent-override: 41.7%;
+  size-adjust: 100.4%;
+  ascent-override: 102.1%;
+  descent-override: 27.4%;
   line-gap-override: 0%;
 }
 
+/* The design tokens (generated: tokens/generate_tokens.py) come first, then the names the components use. */
+@import './tokens.css';
 @import './theme.css';
 @import 'tw-animate-css';
 @import './shadcn-base.css';
@@ -54,8 +50,9 @@
   body {
     background: var(--background);
     color: var(--foreground);
-    font-size: 1rem;
-    line-height: 1.5;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-line);
+    font-weight: var(--type-body-weight);
     font-variant-numeric: tabular-nums;
     text-rendering: optimizeLegibility;
   }
@@ -64,16 +61,21 @@
     border-color: var(--border);
   }
 
+  /* Links are ink, underlined: the colour alone never says "link" (WCAG 1.4.1). */
   a {
     color: var(--link);
+    text-decoration: underline;
     text-underline-offset: 0.2em;
   }
 
-  /* One visible focus ring for everything that is not a component with its own ring: 3px, 3:1 in both themes. */
+  /*
+   * One visible focus ring for everything that is not a component with its own ring: 2 px with a 2 px gap
+   * (decision D6). Its colour is the focus role, which keeps 3:1 against the page and the surfaces in both themes.
+   */
   :focus-visible {
-    outline: 3px solid var(--ring);
-    outline-offset: 2px;
-    border-radius: 4px;
+    outline: var(--component-focus-ring-width) solid var(--component-focus-ring-color);
+    outline-offset: var(--component-focus-ring-offset);
+    border-radius: var(--radius-tag);
   }
 
   ::selection {
