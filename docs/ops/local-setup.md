@@ -40,7 +40,7 @@ the whole product starts with one command and answers on one address:
 
 ```
 ./mvnw package
-java -jar target/paraphe-backend-0.0.1-SNAPSHOT.jar
+java -jar target/paraphe-backend-*.jar
 ```
 
 `-Dskip.frontend=true` skips the interface (backend work only; `./mvnw test` never builds it). While working on
