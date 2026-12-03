@@ -3,8 +3,8 @@ name: Release
 # ADR 0007. On every push to main:
 #   1. release-please keeps the version pull request up to date (next SemVer version, CHANGELOG.md). It does not publish:
 #      releases are immutable, so the files must be attached before publication.
-#   2. A pull request opened with the workflow token starts no workflow, so the required checks are started here on the
-#      version pull request's branch (workflow_dispatch is the one event that token may trigger).
+#   2. release-please works with a short-lived token of the repository's GitHub App, not with the workflow token: a pull
+#      request opened with the workflow token starts no workflow, so its required checks would never run.
 #   3. When the version pull request has just been merged (the version in the manifest has no tag yet), the release is
 #      created as a draft, the jar and the bills of materials are attached with their provenance attestation, then it is
 #      published, which creates the tag vX.Y.Z.
@@ -23,30 +23,24 @@ jobs:
     name: version pull request
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    permissions:
-      contents: write
-      pull-requests: write
-      # Start the required checks on the version pull request.
-      actions: write
+    # The workflow token is not used to write: the App's token does, with only the two permissions below.
+    permissions: {}
     steps:
-      - id: release
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      # A token of the repository's GitHub App, valid one hour and revoked at the end of the job. The App's client id is
+      # a repository variable, its private key a repository secret.
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          token: ${{ steps.app.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           skip-github-release: true
-      - name: Start the required checks on the version pull request
-        # The output is read in the script: an expression on an empty output would fail even when the step is skipped.
-        if: steps.release.outputs.pr != ''
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PULL_REQUEST: ${{ steps.release.outputs.pr }}
-        run: |
-          BRANCH="$(jq -r '.headBranchName' <<< "$PULL_REQUEST")"
-          for workflow in ci.yml codeql.yml conventions.yml; do
-            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref "$BRANCH" \
-              || echo "::warning::Could not start $workflow on $BRANCH"
-          done
 
   publish:
     name: publish

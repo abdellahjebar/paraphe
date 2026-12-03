@@ -1,8 +1,7 @@
 name: Conventions
 
 # Every commit of a pull request enters the history of main as it is (merge commit, ADR 0007): its message must follow
-# Conventional Commits, like the title of the pull request. Also started by the release workflow on the version pull
-# request, which the workflow token cannot trigger through the pull_request event.
+# Conventional Commits, like the title of the pull request. Can also be started by hand (workflow_dispatch).
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
