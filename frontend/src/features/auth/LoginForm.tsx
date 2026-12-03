@@ -2,8 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ErrorSummary, type ErrorSummaryItem } from '@/components/app/ErrorSummary'
 import { PasswordInput } from '@/components/app/PasswordInput'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card'
-import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { errorMessage } from '@/lib/messages.fr'
@@ -19,8 +18,10 @@ interface LoginFormProps {
 }
 
 /**
- * The sign-in form. Checked when sent, not while typing; what was typed is never cleared; every problem is
- * listed in a summary that takes the focus and repeated at the field (decisions 37 to 39).
+ * The sign-in form, laid out like the shadcn block `login-05` (a centred column: name, title, one line of help, the
+ * fields, the button; provenance in third-party/shadcn-login-05). Checked when sent, not while typing; what was typed
+ * is never cleared; every problem is listed in a summary that takes the focus and repeated at the field
+ * (decisions 37 to 39).
  */
 export function LoginForm({ onSignedIn }: LoginFormProps) {
   const login = useLogin()
@@ -67,47 +68,46 @@ export function LoginForm({ onSignedIn }: LoginFormProps) {
   if (serverError && summary.length === 0) summary.push({ id: 'server', message: serverError })
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <h1 className="text-2xl leading-snug font-semibold">{LOGIN.title}</h1>
-        <CardDescription className="text-base">{LOGIN.description}</CardDescription>
-      </CardHeader>
-      <form noValidate onSubmit={submit}>
-        <CardContent className="space-y-5">
-          <ErrorSummary title={summaryTitle} items={summary} attempt={attempt} />
-          <Field data-invalid={missing.email ? 'true' : undefined}>
-            <FieldLabel htmlFor={EMAIL_ID}>{LOGIN.emailLabel}</FieldLabel>
-            <Input
-              ref={emailRef}
-              id={EMAIL_ID}
-              name="email"
-              type="email"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              aria-invalid={missing.email ? true : undefined}
-              aria-describedby={missing.email ? `${EMAIL_ID}-error` : undefined}
-            />
-            {missing.email && <FieldError id={`${EMAIL_ID}-error`}>{missing.email}</FieldError>}
-          </Field>
-          <Field data-invalid={missing.password ? 'true' : undefined}>
-            <FieldLabel htmlFor={PASSWORD_ID}>{LOGIN.passwordLabel}</FieldLabel>
-            <PasswordInput
-              id={PASSWORD_ID}
-              name="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              aria-invalid={missing.password ? true : undefined}
-              aria-describedby={missing.password ? `${PASSWORD_ID}-error` : undefined}
-            />
-            {missing.password && <FieldError id={`${PASSWORD_ID}-error`}>{missing.password}</FieldError>}
-          </Field>
-        </CardContent>
-        <CardFooter className="mt-6">
-          <Button type="submit" className="w-full" disabled={login.isPending} focusableWhenDisabled>
+    <form noValidate onSubmit={submit} className="w-full">
+      <FieldGroup>
+        <div className="flex flex-col items-center gap-2 text-center">
+          <p className="text-xl font-semibold">{COMMON.productName}</p>
+          <h1 className="text-2xl leading-snug font-semibold md:text-[1.75rem]">{LOGIN.title}</h1>
+          <FieldDescription>{LOGIN.description}</FieldDescription>
+        </div>
+        <ErrorSummary title={summaryTitle} items={summary} attempt={attempt} />
+        <Field data-invalid={missing.email ? 'true' : undefined}>
+          <FieldLabel htmlFor={EMAIL_ID}>{LOGIN.emailLabel}</FieldLabel>
+          <Input
+            ref={emailRef}
+            id={EMAIL_ID}
+            name="email"
+            type="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={missing.email ? true : undefined}
+            aria-describedby={missing.email ? `${EMAIL_ID}-error` : undefined}
+          />
+          {missing.email && <FieldError id={`${EMAIL_ID}-error`}>{missing.email}</FieldError>}
+        </Field>
+        <Field data-invalid={missing.password ? 'true' : undefined}>
+          <FieldLabel htmlFor={PASSWORD_ID}>{LOGIN.passwordLabel}</FieldLabel>
+          <PasswordInput
+            id={PASSWORD_ID}
+            name="password"
+            autoComplete="current-password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            aria-invalid={missing.password ? true : undefined}
+            aria-describedby={missing.password ? `${PASSWORD_ID}-error` : undefined}
+          />
+          {missing.password && <FieldError id={`${PASSWORD_ID}-error`}>{missing.password}</FieldError>}
+        </Field>
+        <Field>
+          <Button type="submit" disabled={login.isPending} focusableWhenDisabled>
             {login.isPending ? (
               <>
                 <Spinner aria-hidden="true" /> {LOGIN.submitting}
@@ -116,8 +116,8 @@ export function LoginForm({ onSignedIn }: LoginFormProps) {
               LOGIN.submit
             )}
           </Button>
-        </CardFooter>
-      </form>
-    </Card>
+        </Field>
+      </FieldGroup>
+    </form>
   )
 }
