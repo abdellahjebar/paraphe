@@ -86,7 +86,7 @@ Source for all rows: shadcn/ui `shadcn@4.21.4`, Base UI variant (`base-nova`), M
 |---|---|---|
 | `cn` package | Own `cn()` in `src/lib/utils.ts` (clsx and tailwind-merge) | An extra, recently repurposed dependency for two lines of code |
 | `next-themes` | Own theme module in `src/lib/theme` | A Next.js library, and we already had a theme store |
-| `@fontsource-variable/geist` and a Geist font rule | Removed | The interface font is Source Sans 3, self-hosted |
+| `@fontsource-variable/geist` and a Geist font rule | Removed | The interface font is Inter, self-hosted |
 | `shadcn` package as a dependency | Its stylesheet is copied to `src/styles/shadcn-base.css` | The package brings a large toolchain, and 7 high audit findings (`braces`), to ship one CSS file |
 | A block of colour variables overriding the theme | Removed | The colours come from the chosen theme only (see below) |
 

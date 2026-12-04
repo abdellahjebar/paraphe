@@ -27,13 +27,13 @@ its evidence is and what would change it.
 
 | # | Decision | Evidence |
 |---|---|---|
-| 7 | Source Sans 3, self-hosted, WOFF2, weights 400, 600 and 700. | Measured (46 KB, SIL OFL 1.1) |
+| 7 | Inter 4.1, self-hosted, one variable WOFF2 file (weights 400 to 700, optical size), Latin and Latin Extended. Provenance: `frontend/third-party/inter/PROVENANCE.md`. | Measured (91 KB, SIL OFL 1.1); the font of reference for business tools (Atlassian Sans is derived from it, Shopify Polaris uses it) |
 | 8 | System font stack as fallback, with `size-adjust` to avoid a visible jump on load. | Standard (web.dev) |
-| 9 | Tabular figures: the font ships them by default. | Measured |
+| 9 | Fixed-width figures (`tabular-nums`) in tables, dates and counts; slashed zero (`slashed-zero`) in references and codes. | Measured (Inter's `tnum` and `zero` features) |
 | 10 | Base size 15 px in the follow-up, 16 px or more on the reviewer page. | Judgement (x-height 7.3 px, against 6.8 px for the 11 pt font of the current spreadsheet) |
 | 11 | Line height 1.5 for running text, line length about 70 characters. | Standard (WCAG 1.4.12), judgement |
 | 12 | Ordinary no-break space (U+00A0) before `:` `;` `!` `?` and inside numbers. | Measured (U+202F is absent from the subset) |
-| 13 | Codes and tokens are never set in a font where "I" and "l" look alike. | Measured |
+| 13 | Codes and tokens are never set in a font where "I" and "l" look alike: Inter's lowercase l with a tail (`cv05`) is on everywhere. | Measured |
 
 ## Colour
 
