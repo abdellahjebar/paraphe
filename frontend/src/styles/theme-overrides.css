@@ -1,0 +1,56 @@
+/*
+ * What the interface changes in the theme (theme.css), and the state colours the theme does not have.
+ * Every value here is checked by theme.test.ts. Reasons and measured contrasts: third-party/shadcnpreset-blue-on-mist/
+ * PROVENANCE.md.
+ */
+
+:root {
+  /* Edge of a field, checkbox or radio: 3.2:1 against the page (theme: 1.3:1). WCAG 1.4.11 asks 3:1. */
+  --input: oklch(0.651 0.014 214.4);
+  /* Focus indicator: the primary blue, 6.8:1 against the page (theme: a grey at 2.6:1). */
+  --ring: oklch(0.488 0.243 264.376);
+  /* Secondary text: 4.6:1 on --muted (theme: 4.3:1). WCAG 1.4.3 asks 4.5:1. */
+  --muted-foreground: oklch(0.535 0.021 213.5);
+
+  /*
+   * States of a document or a visa. Each has a text colour (also for its icon) and a tinted background. A state is
+   * never shown by its colour alone: always with an icon and a word (WCAG 1.4.1). Blue stays for actions only.
+   */
+  --success: oklch(0.527 0.154 150.069);
+  --success-muted: oklch(0.982 0.018 155.826);
+  --warning: oklch(0.555 0.163 48.998);
+  --warning-muted: oklch(0.987 0.022 95.277);
+  --danger: oklch(0.505 0.213 27.518);
+  --danger-muted: oklch(0.971 0.013 17.38);
+  --info: oklch(0.45 0.021 213.5);
+  --info-muted: oklch(0.963 0.002 197.1);
+}
+
+.dark {
+  /* 3.5:1 against the page (theme: 1.5:1) and 3.1:1 on a card. */
+  --input: oklch(0.515 0.014 214.4);
+  /* 7.5:1 against the page. */
+  --ring: oklch(0.707 0.165 254.624);
+  /* The main button: 3.8:1 against the page (theme: 2.2:1), its white text 5.0:1. */
+  --primary: oklch(0.546 0.245 262.881);
+
+  --success: oklch(0.792 0.209 151.711);
+  --success-muted: oklch(0.266 0.065 152.934);
+  --warning: oklch(0.828 0.189 84.429);
+  --warning-muted: oklch(0.279 0.077 45.635);
+  --danger: oklch(0.704 0.191 22.216);
+  --danger-muted: oklch(0.258 0.092 26.042);
+  --info: oklch(0.8 0.014 214.4);
+  --info-muted: oklch(0.275 0.011 216.9);
+}
+
+@theme inline {
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-danger: var(--danger);
+  --color-danger-muted: var(--danger-muted);
+  --color-info: var(--info);
+  --color-info-muted: var(--info-muted);
+}
