@@ -25,10 +25,15 @@ function block(css: string, selector: ':root' | '.dark'): Map<string, string> {
   return variables
 }
 
-/** The variables of a theme: light is :root; dark is :root, then .dark on top; the overrides after the theme. */
+/*
+ * The variables of a theme, in the order the browser applies them. :root and .dark have the same specificity, so the
+ * source order decides: theme.css (:root, then .dark), then theme-overrides.css (:root, then .dark). In the light theme
+ * the .dark blocks do not apply.
+ */
 function variables(mode: 'light' | 'dark'): Map<string, string> {
-  const layers = [block(themeCss, ':root'), block(overridesCss, ':root')]
-  if (mode === 'dark') layers.push(block(themeCss, '.dark'), block(overridesCss, '.dark'))
+  const blocks = (css: string) =>
+    mode === 'dark' ? [block(css, ':root'), block(css, '.dark')] : [block(css, ':root')]
+  const layers = [...blocks(themeCss), ...blocks(overridesCss)]
   return new Map(layers.flatMap((layer) => [...layer]))
 }
 

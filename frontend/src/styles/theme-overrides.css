@@ -26,7 +26,13 @@
   --info-muted: oklch(0.963 0.002 197.1);
 }
 
+/*
+ * :root and .dark have the same specificity, so this block comes after every rule above: whatever :root changes for the
+ * light theme must be set again here for the dark one, or the light value would win in the dark theme too.
+ */
 .dark {
+  /* The theme's own dark value, set again: the light correction above must not reach the dark theme. */
+  --muted-foreground: oklch(0.723 0.014 214.4);
   /* 3.5:1 against the page (theme: 1.5:1) and 3.1:1 on a card. */
   --input: oklch(0.515 0.014 214.4);
   /* 7.5:1 against the page. */
