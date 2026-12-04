@@ -16,6 +16,11 @@ const PLAIN_TEXT = [
   { what: 'aria-label with a plain string', pattern: /aria-label="[^"{]+"/ },
   { what: 'screen-reader text written as a plain word', pattern: /className="sr-only">[A-Za-z]/ },
   { what: 'title with a plain string', pattern: /\btitle="[A-Za-z][^"]*"/ },
+  { what: 'a dialog or panel title written as a plain word', pattern: /(Title|Description)>[A-Za-z]/ },
+  {
+    what: 'a default title or description written as a plain string',
+    pattern: /\b(title|description) = ['"][A-Za-z]/,
+  },
 ]
 
 describe('generated components', () => {

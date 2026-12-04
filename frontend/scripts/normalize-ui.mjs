@@ -8,8 +8,9 @@ const dir = new URL('../src/components/ui/', import.meta.url).pathname.replace(/
 const RULES = [
   // We use our own cn() (clsx + tailwind-merge), not a separate package.
   [/from ["']cn["']/g, "from '@/lib/utils'"],
-  // A focus ring at half opacity does not reach 3:1 against the page; the full ring does.
-  [/focus-visible:ring-ring\/50/g, 'focus-visible:ring-ring'],
+  // A focus ring at half opacity does not reach 3:1 against the page; the full ring does. Whatever the variant:
+  // focus-visible:, has-focus:, or before: for the GodUI rings drawn on a ::before layer.
+  [/ring-ring\/50\b/g, 'ring-ring'],
 ]
 
 let changed = 0

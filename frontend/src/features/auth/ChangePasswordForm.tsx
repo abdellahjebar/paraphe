@@ -122,7 +122,7 @@ export function ChangePasswordForm({ onChanged }: ChangePasswordFormProps) {
           {problems.new && <FieldError id={`${NEW_ID}-error`}>{problems.new}</FieldError>}
         </Field>
         <Field>
-          <Button type="submit" disabled={change.isPending} focusableWhenDisabled>
+          <Button type="submit" aria-disabled={change.isPending}>
             {change.isPending ? (
               <>
                 <Spinner aria-hidden="true" /> {CHANGE_PASSWORD.submitting}

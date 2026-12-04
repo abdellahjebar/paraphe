@@ -11,10 +11,10 @@ export function MobileNav() {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger
-        render={<Button variant="ghost" size="icon" aria-label={SHELL.openMenu} className="md:hidden" />}
-      >
-        <MenuIcon aria-hidden="true" />
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label={SHELL.openMenu} className="md:hidden">
+          <MenuIcon aria-hidden="true" />
+        </Button>
       </SheetTrigger>
       <SheetContent side="left" className="w-72 p-4">
         <SheetHeader>

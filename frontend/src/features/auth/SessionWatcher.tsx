@@ -30,7 +30,12 @@ export function SessionWatcher({ timeoutSeconds }: { timeoutSeconds: number }) {
         if (!open) stayConnected()
       }}
     >
-      <AlertDialogContent initialFocus={stayRef}>
+      <AlertDialogContent
+        onOpenAutoFocus={(event) => {
+          event.preventDefault()
+          stayRef.current?.focus()
+        }}
+      >
         <AlertDialogHeader>
           <AlertDialogTitle>{SESSION_WARNING.title}</AlertDialogTitle>
           <AlertDialogDescription>
@@ -45,9 +50,10 @@ export function SessionWatcher({ timeoutSeconds }: { timeoutSeconds: number }) {
         <AlertDialogFooter>
           <Button
             variant="outline"
-            disabled={logout.isPending}
-            focusableWhenDisabled
-            onClick={() => logout.mutate()}
+            aria-disabled={logout.isPending}
+            onClick={() => {
+              if (!logout.isPending) logout.mutate()
+            }}
           >
             {SESSION_WARNING.signOut}
           </Button>

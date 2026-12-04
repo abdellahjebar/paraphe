@@ -11,7 +11,7 @@ libraries side by side.
 
 | Need | Source |
 |---|---|
-| Primitives (button, field, dialog, menu, tabs...) | shadcn/ui, Base UI variant, copied into `frontend/src/components/ui/` |
+| Primitives (button, field, dialog, menu, tabs...) | GodUI (shadcn/ui new-york-v4 on Radix, with CSS motion), and shadcn/ui new-york-v4 for what GodUI does not have; copied into `frontend/src/components/ui/` |
 | Blocks adapted from a third party | `frontend/src/components/blocks/`, with a provenance header |
 | Our own components (status badge, reviewer cell, PDF viewer...) | `frontend/src/components/app/` |
 | Table | TanStack Table, dressed with the primitives |
@@ -38,27 +38,37 @@ A component enters the repository only if it passes this grid.
 
 ## Register
 
-Source for all rows: shadcn/ui `shadcn@4.21.4`, Base UI variant (`base-nova`), MIT. Added 2026-10-16.
+Since 2026-12-05 (issue #43), every primitive is drawn in one style, shadcn/ui **new-york-v4** on **Radix**. The motion
+comes from GodUI (MIT): springs as CSS `linear()` easings, `transform` and `opacity` only, reduced motion respected.
+Provenance and every change: `frontend/third-party/godui/PROVENANCE.md`. The earlier components (Base UI, style Nova,
+2026-10-16) were replaced.
 
-| Component | Decision | Adapted | Note |
+Every component below goes through `npm run ui:normalize` (our `cn()`, focus ring at full strength) and takes its texts
+from `src/lib/texts.fr.ts` (checked by `src/components/ui/no-hard-coded-text.test.ts`).
+
+| Component | Source | Adapted | Note |
 |---|---|---|---|
-| Button | Adopted | Sizes (44 px by default, 36 px small, 48 px large), full-opacity focus ring | Decisions 15 and 24 |
-| Input | Adopted | Height 44 px | Border uses `--input` (3:1) |
-| Label | Adopted | Larger and bolder text | Lint rule requires `htmlFor` or nesting at every use |
-| Field | Adopted | `FieldError` has the hidden "Erreur :" prefix, and no `role="alert"`: the summary at the top announces, a second alert would read everything twice | Decision 38 |
-| Card | Adopted | none | |
-| Alert | Adopted | none | Carries `role="alert"`: use it only for real warnings |
-| Badge | Adopted | Height 24 px, text size | Generic; the status badge is our own component |
-| Avatar | Adopted | none | |
-| Separator | Adopted | none | |
-| Skeleton | Adopted | none | Hide it from assistive technology when it is only decoration |
-| Spinner | Adopted | none | Announce the busy state where it matters (decision 48) |
-| Alert Dialog | Adopted (Base UI) | none | Used for the session warning: focus inside, returns to the page on close; Escape means "I am here" |
-| Dropdown Menu | Adopted (Base UI) | Items 44 px high, text 16 px | Used for the account menu; every item reachable by keyboard |
-| Sheet | Adopted (Base UI) | Close label from our texts | Navigation panel on a narrow screen |
-| Breadcrumb | Adopted (Base UI) | Labels from our texts | Ready; used when pages of a site exist |
-| Tooltip | Adopted (Base UI) | Text 14 px | Needs `TooltipProvider`, mounted in `AppLayout` |
-| Sonner (toaster) | Adopted | Follows our theme module instead of a Next.js theme package | A toast is never the only confirmation (decision 46) |
+| Button | GodUI | none | Spring press (scale); 36 px by default, see decision 24 |
+| Input, Textarea | GodUI | none | Border uses `--input` (3:1) |
+| Input Group | GodUI | Lint exception with its reason | Field with an icon or a button inside (search) |
+| Checkbox, Radio Group, Switch | GodUI | none | The reviewer's answer is a real radio group (decision 50) |
+| Select | GodUI | none | |
+| Calendar | GodUI | none | Dates written jj/mm/aaaa (decision 45) |
+| Dialog, Alert Dialog | GodUI | Close label from our texts | Alert Dialog is used for the session warning: focus on "stay connected", Escape means "I am here" |
+| Sheet | GodUI | Close label from our texts | Navigation panel on a narrow screen; side panel for a document (decision 23) |
+| Sidebar | GodUI | Toggle label and panel title from our texts; indexed access checked | Application frame |
+| Dropdown Menu, Popover, Tooltip | GodUI | none | Tooltip needs `TooltipProvider`, mounted in `AppLayout` |
+| Tabs, Collapsible | GodUI | none | |
+| Command | GodUI | Default title and description from our texts | Quick search |
+| Progress, Skeleton | GodUI | none | Hide a skeleton from assistive technology when it is only decoration |
+| Sonner (toaster) | GodUI | Follows our theme module instead of `next-themes`; edge `--input` | A toast is never the only confirmation (decision 46) |
+| Field | shadcn/ui | `FieldError` has the hidden "Erreur :" prefix, and no `role="alert"`: the summary at the top announces, a second alert would read everything twice | Decision 38 |
+| Label, Card, Alert, Badge, Avatar, Separator | shadcn/ui | none | Alert carries `role="alert"`: use it only for real warnings |
+| Breadcrumb | shadcn/ui | Labels from our texts | |
+| Spinner | shadcn/ui | Label from our texts | Announce the busy state where it matters (decision 48) |
+
+A button that is busy stays focusable: it gets `aria-disabled` instead of `disabled`, and the action checks that nothing
+is already being sent (decision 43).
 
 ## Blocks
 
@@ -89,6 +99,8 @@ Source for all rows: shadcn/ui `shadcn@4.21.4`, Base UI variant (`base-nova`), M
 | `@fontsource-variable/geist` and a Geist font rule | Removed | The interface font is Inter, self-hosted |
 | `shadcn` package as a dependency | Its stylesheet is copied to `src/styles/shadcn-base.css` | The package brings a large toolchain, and 7 high audit findings (`braces`), to ship one CSS file |
 | A block of colour variables overriding the theme | Removed | The colours come from the chosen theme only (see below) |
+| `godui-theme` (GodUI's colours, font and shadows) | Not installed | The colours are Blue on Mist and the font is Inter |
+| GodUI's CSS written into `index.css` | Moved, unchanged, to `src/styles/godui-motion.css` | One file per source |
 
 A test (`src/dependency-policy.test.ts`) and a lint rule fail the build if one of these packages comes back.
 
