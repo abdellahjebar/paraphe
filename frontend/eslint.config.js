@@ -9,11 +9,10 @@ const URL_RULE = {
   selector: 'Literal[value=/^(https?:)?\\/\\/(?!localhost)[a-z0-9]/]',
   message: 'No external URL in the code: the content security policy only allows our own origin.',
 }
-// A colour is chosen in the design tokens (tokens/generate_tokens.py), never written in a component.
+// A colour is chosen in the theme (src/styles/theme.css, theme-overrides.css), never written in a component.
 const COLOUR_RULE = {
-  selector: 'Literal[value=/#[0-9a-fA-F]{3,8}\\b/]',
-  message:
-    'No colour written in the code: use a design token (a role such as bg-card, or var(--color-text-primary)).',
+  selector: 'Literal[value=/#[0-9a-fA-F]{3,8}\\b|\\b(oklch|oklab|lab|lch|rgba?|hsla?)\\(/]',
+  message: 'No colour written in the code: use a colour of the theme (a name such as bg-card or text-success).',
 }
 
 export default tseslint.config(

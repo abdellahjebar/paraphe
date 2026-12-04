@@ -39,8 +39,8 @@ its evidence is and what would change it.
 
 | # | Decision | Evidence |
 |---|---|---|
-| 14 | Monochrome palette with cool greys; the primary button is ink black; colour is kept for states. | Judgement |
-| 15 | Text at 4.5:1 or more; field borders, buttons and focus at 3:1 or more. | Measured (280 checks, none failing), Standard (WCAG 1.4.3, 1.4.11) |
+| 14 | The shadcn/ui theme "Blue on Mist": slightly cool grey neutrals, one blue for actions (buttons, links, focus, selection) and nothing else; four state colours (green, amber, red, grey) that never use the blue. Source and changes: `frontend/third-party/shadcnpreset-blue-on-mist/PROVENANCE.md`. | Judgement (owner's choice), in line with Carbon, Fluent 2, Primer and Radix: neutrals dominate, one accent for interaction, state colours apart |
+| 15 | Text at 4.5:1 or more; field borders, the main button and focus at 3:1 or more, in both themes. | Measured (28 pairs per theme, `src/styles/theme.test.ts`), Standard (WCAG 1.4.3, 1.4.11) |
 | 16 | Eight states: approved, approved with reserves, pending, to revise, acknowledged, not sent, to chase, late. | Judgement, vocabulary to confirm |
 | 17 | "To chase" is outlined, "late" is filled, so they differ even without colour. | Judgement |
 | 18 | Status codes (VSO, VAO, REF) stay visible next to the label. | Judgement |

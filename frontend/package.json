@@ -60,8 +60,6 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "tokens": "node scripts/tokens.mjs",
-    "tokens:check": "node scripts/tokens.mjs --check",
     "ui:normalize": "node scripts/normalize-ui.mjs",
     "api:generate": "openapi-typescript ../docs/api/openapi.json -o src/lib/api/schema.d.ts",
     "e2e": "playwright test"

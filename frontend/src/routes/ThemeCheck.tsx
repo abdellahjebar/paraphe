@@ -15,13 +15,12 @@ import { Toaster } from '@/components/ui/sonner'
 import { applyTheme, saveTheme, type Theme } from '@/lib/theme/theme'
 import { useThemeChoice } from '@/lib/theme/useTheme'
 
-// The five state families of the design tokens (decision D3). Colours are read from the generated tokens, never written here.
+// The four state colours of the theme (theme-overrides.css). Colours are read from the theme, never written here.
 const FAMILIES = [
-  ['accepted', 'Acquis'],
-  ['pending', 'En cours'],
-  ['attention', 'Attention requise'],
-  ['blocked', 'Bloqué'],
-  ['neutral', 'Informatif'],
+  ['success', 'Visé'],
+  ['warning', 'Attention requise'],
+  ['danger', 'Refusé'],
+  ['info', 'En attente'],
 ] as const
 
 const CHOICES: ReadonlyArray<readonly [Theme, string]> = [
@@ -76,27 +75,23 @@ export function ThemeCheck() {
 
       <section aria-labelledby="c-states" className="space-y-3">
         <h2 id="c-states" className="text-xl font-semibold">
-          États : les cinq familles de couleurs (jetons)
+          États : les quatre couleurs du thème
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {FAMILIES.map(([family, label]) => (
             <li
               key={family}
               className="rounded-md border p-3"
-              style={{
-                background: `var(--color-status-${family}-bg)`,
-                borderColor: `var(--color-status-${family}-border)`,
-                color: `var(--color-status-${family}-text)`,
-              }}
+              style={{ background: `var(--${family}-muted)`, color: `var(--${family})` }}
             >
               <p className="font-semibold">{label}</p>
               <p className="flex items-center gap-2 text-sm">
                 <span
                   aria-hidden="true"
                   className="inline-block size-3 rounded-full"
-                  style={{ background: `var(--color-status-${family}-mark)` }}
+                  style={{ background: `var(--${family})` }}
                 />
-                repère, fond, bordure et texte du jeu de jetons
+                repère, fond et texte
               </p>
             </li>
           ))}
