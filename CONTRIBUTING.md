@@ -49,7 +49,7 @@ The pull request is merged only when every required check is green:
 | Check | What it proves |
 |---|---|
 | `backend` | Compilation, unit and integration tests on a real PostgreSQL, architecture rules, API contract |
-| `frontend` | Type check, lint, unit tests, generated design tokens up to date, production build |
+| `frontend` | Type check, lint, unit tests (contrast of the colour theme included), production build |
 | `end-to-end` | The packaged jar in a real browser, accessibility included |
 | `supply-chain` | Bills of materials and licence gate |
 | `conventions` | Title and every commit in Conventional Commits format |
