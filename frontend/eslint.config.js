@@ -12,7 +12,8 @@ const URL_RULE = {
 // A colour is chosen in the theme (src/styles/theme.css, theme-overrides.css), never written in a component.
 const COLOUR_RULE = {
   selector: 'Literal[value=/#[0-9a-fA-F]{3,8}\\b|\\b(oklch|oklab|lab|lch|rgba?|hsla?)\\(/]',
-  message: 'No colour written in the code: use a colour of the theme (a name such as bg-card or text-success).',
+  message:
+    'No colour written in the code: use a colour of the theme (a name such as bg-card or text-success).',
 }
 
 export default tseslint.config(
@@ -80,6 +81,21 @@ export default tseslint.config(
         'error',
         { labelComponents: ['Label'], controlComponents: ['Input', 'Textarea'], assert: 'either' },
       ],
+    },
+  },
+  {
+    // Hooks copied from GodUI and shadcn/ui (third-party/godui/PROVENANCE.md): they write refs and measure the DOM on
+    // purpose, for animations the React compiler rules do not model. Kept as published, so they stay comparable.
+    files: [
+      'src/hooks/use-active-indicator.ts',
+      'src/hooks/use-flip-group.ts',
+      'src/hooks/use-merged-ref.ts',
+      'src/hooks/use-mobile.ts',
+    ],
+    rules: {
+      'react-hooks/refs': 'off',
+      'react-hooks/immutability': 'off',
+      'react-hooks/set-state-in-effect': 'off',
     },
   },
   {

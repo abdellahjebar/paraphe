@@ -54,8 +54,9 @@ its evidence is and what would change it.
 | 21 | The follow-up opens on "to handle", grouped by document; the full table is one click away. | Judgement |
 | 22 | Table: readable first column, frozen header and first column, visible filters. | Standard (NN/g) |
 | 23 | Entering an answer on behalf of a reviewer uses a side panel, not a modal. Modals are for confirmations. | Standard (NN/g) |
-| 24 | Targets: 56 px for the reviewer's choices, 44 px for buttons, never below 24 px. | Standard (WCAG 2.5.8, Android 48 dp) |
+| 24 | Targets: 56 px for the reviewer's choices; buttons and fields 36 px, the size of the chosen components (shadcn/ui new-york-v4, owner's choice, 2026-12-05); never below 24 px. Whether touch screens need 44 px is to test. | Standard (WCAG 2.5.8), to test |
 | 25 | Sticky headers must not hide the focused element (`scroll-padding`). | Standard (WCAG 2.4.11) |
+| 25a | Motion: short (150, 260, 380 ms), springs on `transform` and `opacity` only, from GodUI; with reduced motion, no scale and no travel, and every duration shortened. Motion never carries information on its own. | Judgement (owner's choice), Standard (WCAG 2.3.3) |
 
 ## Reviewer page and trust
 

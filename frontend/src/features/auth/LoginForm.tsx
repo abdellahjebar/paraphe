@@ -107,7 +107,7 @@ export function LoginForm({ onSignedIn }: LoginFormProps) {
           {missing.password && <FieldError id={`${PASSWORD_ID}-error`}>{missing.password}</FieldError>}
         </Field>
         <Field>
-          <Button type="submit" disabled={login.isPending} focusableWhenDisabled>
+          <Button type="submit" aria-disabled={login.isPending}>
             {login.isPending ? (
               <>
                 <Spinner aria-hidden="true" /> {LOGIN.submitting}

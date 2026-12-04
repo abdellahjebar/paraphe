@@ -15,6 +15,11 @@ export const COMMON = {
   close: 'Fermer',
   more: 'Plus de pages',
   breadcrumb: 'Fil d’Ariane',
+  toggleSidebar: 'Afficher ou masquer le menu',
+  sidebarTitle: 'Menu',
+  sidebarDescription: 'La navigation de l’application',
+  commandTitle: 'Recherche rapide',
+  commandDescription: 'Rechercher un document ou une action',
 } as const
 
 export const LOGIN = {

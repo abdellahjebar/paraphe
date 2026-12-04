@@ -38,19 +38,17 @@ export function UserMenu() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            variant="ghost"
-            className="h-11 gap-2 px-2"
-            aria-label={`${SHELL.userMenu}, ${user.displayName}`}
-          />
-        }
-      >
-        <Avatar>
-          <AvatarFallback>{initialsOf(user.displayName)}</AvatarFallback>
-        </Avatar>
-        <span className="hidden max-w-40 truncate sm:inline">{user.displayName}</span>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          className="h-11 gap-2 px-2"
+          aria-label={`${SHELL.userMenu}, ${user.displayName}`}
+        >
+          <Avatar>
+            <AvatarFallback>{initialsOf(user.displayName)}</AvatarFallback>
+          </Avatar>
+          <span className="hidden max-w-40 truncate sm:inline">{user.displayName}</span>
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-64">
         <DropdownMenuGroup>
