@@ -104,6 +104,8 @@ const PAIRS: ReadonlyArray<readonly [string, string, number, string]> = [
   ['input', 'card', NON_TEXT, 'the edge of a field on a card'],
   ['ring', 'background', NON_TEXT, 'the focus indicator on the page'],
   ['ring', 'card', NON_TEXT, 'the focus indicator on a card'],
+  ['brand-foreground', 'brand', NON_TEXT, 'the white of the logo on its blue'],
+  ['brand', 'background', NON_TEXT, 'the blue square of the logo against the page'],
   ...(['success', 'warning', 'danger', 'info'] as const).flatMap(
     (state) =>
       [

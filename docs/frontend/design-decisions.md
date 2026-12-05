@@ -137,6 +137,10 @@ No product called "Paraphe" for site approval tracking turned up in a web search
 (electronic "parapheur" tools for administrations, and site document tools that handle approvals), so the
 word is close to a generic term. A trademark search (INPI, OMPIC) is still to do before publication.
 
+The logo (2026-12-05) is a lowercase p in a blue square, generated with Recraft on a paid plan and chosen by the
+owner; its rules, origin and every change are in [brand.md](brand.md). The trademark search covers the mark too
+(INPI, OMPIC, EUIPO).
+
 ## Rejected
 
 | Rejected | Reason |

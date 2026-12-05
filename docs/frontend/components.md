@@ -85,6 +85,7 @@ is already being sent (decision 43).
 | PasswordInput | `components/app/` | A password field with a show/hide control; never blocks pasting |
 | LoginForm | `features/auth/` | The sign-in form: checked when sent, nothing cleared, one request at a time |
 | ChangePasswordForm | `features/auth/` | The mandatory first password change: no confirmation field (the password can be shown), the server says why a password is refused |
+| Logo | `components/app/` | The logo, full or mark alone; colours from the theme, accessible name "Paraphe" unless decorative ([brand.md](brand.md)) |
 | SkipLink | `components/app/` | First stop of the keyboard, leads past the header to the content |
 | PageHeader | `components/app/` | Breadcrumb, the single `h1` of the page, and its actions |
 | AppLayout, MainNav, MobileNav, UserMenu | `app/`, `features/shell/` | The shell: skip link, header, navigation, account menu with theme and sign-out, focus moved to the content on each page change |
