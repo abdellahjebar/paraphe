@@ -4,8 +4,8 @@ The logo, where its files are, how it may be used, and where it comes from.
 
 ## The logo
 
-A blue square with rounded corners holding a white lowercase **p**, its bowl a ring and its stem turning into the edge
-of the square; next to it, the name **paraphe** in lowercase. A *paraphe* is the stroke added to a signature, and the
+A blue square with rounded corners holding a white lowercase **p**: a straight stem with rounded ends and a round bowl
+drawn as a ring; next to it, the name **paraphe** in lowercase. A *paraphe* is the stroke added to a signature, and the
 initials put at the foot of each page to show it was read and approved: the gesture of a visa on a drawing.
 
 | Variant | Where | Use |
@@ -34,8 +34,9 @@ initials put at the foot of each page to show it was read and approved: the gest
 | Tool | Recraft (recraft.ai), **paid plan**: the images belong to the project owner, with commercial rights (Recraft, "Commercial rights and ownership", read on 2026-12-05) |
 | Made on | 2026-12-05, by the owner of the project |
 | Full logo | Prompt beginning "Horizontal combination logo. On the left, a solid royal blue rounded square containing a white lowercase p…" (concept "the stroke of the paraphe") |
-| Mark alone | An edit of the full logo, prompt beginning "Remove the wordmark "paraphe" and keep only the rounded square…" |
+| Mark alone (first version, replaced) | An edit of the full logo, prompt beginning "Remove the wordmark "paraphe" and keep only the rounded square…" |
 | Proof of origin | Both SVG files carry a C2PA manifest ("Created by Recraft AI") |
+| Mark today | Redrawn by the project on 2026-12-05 (issue #49): Recraft's p read as a head bent over at small sizes. A 512 grid, a stem 60 wide with rounded ends (x 154 to 214, y 98 to 438), a ring of outer radius 116 and inner radius 56 centred at (292, 226). Only the name in the full logo still comes from Recraft |
 
 The files as Recraft delivered them are kept unchanged in `frontend/brand/source/`:
 
@@ -48,16 +49,16 @@ The files as Recraft delivered them are kept unchanged in `frontend/brand/source
 
 ## What was changed, and why
 
-The drawing is unchanged; only how it is built:
+Apart from the mark, redrawn as said above, the drawing is unchanged; only how it is built:
 
 | Change | Why |
 | --- | --- |
 | White background rectangle removed, view box cropped to the logo | The logo sits on the page, in both themes |
 | The two blues (`#3A56F8` in the mark, `#3753FD` in the full logo) made one, `#3A56F8` | One brand colour |
 | The white of the letters' counters (p, a, e) turned into holes (`fill-rule="evenodd"`) | Recraft painted them white on top; on a dark page they showed as white spots |
-| A white rounded square placed under the blue one | The stem of the p was a gap in the blue, so it took the page colour; it must stay white like the ring |
 | Colours as theme variables, the name as `currentColor` | No colour written in a component (lint rule), and the name follows the theme |
-| Favicons and the touch icon rendered from the cleaned mark | One source for every size |
+| Favicons and the touch icon rendered from the mark | One source for every size |
+| Recraft's mark replaced by the project's own p, at the same place in the full logo | Recraft's p read as a head bent over rather than a letter; the new one is a stem and a ring, readable down to 16 px |
 
 ## Still to do
 
