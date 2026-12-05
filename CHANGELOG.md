@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/abdellahjebar/paraphe/compare/v0.1.0...v0.2.0) (2026-12-05)
+
+
+### Features
+
+* **frontend:** prepare the reviewer page ([2192ab2](https://github.com/abdellahjebar/paraphe/commit/2192ab20e65a0643e3186d9c2df0e532182da4be)), closes [#54](https://github.com/abdellahjebar/paraphe/issues/54)
+
+
+### Bug fixes
+
+* **frontend:** name the account button by the text it shows ([1a47f47](https://github.com/abdellahjebar/paraphe/commit/1a47f4771e1b526d092c084b38d5ca8e4c2bd80c)), closes [#51](https://github.com/abdellahjebar/paraphe/issues/51)
+
 ## 0.1.0 (2026-12-05)
 
 
