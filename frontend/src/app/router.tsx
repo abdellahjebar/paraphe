@@ -12,7 +12,6 @@ import { ChangePasswordPage } from '@/routes/ChangePasswordPage'
 import { LoginPage } from '@/routes/LoginPage'
 import { NotFoundPage } from '@/routes/NotFoundPage'
 import { ProjectsPage } from '@/routes/ProjectsPage'
-import { ReviewPage } from '@/routes/ReviewPage'
 import { ThemeCheck } from '@/routes/ThemeCheck'
 
 /** The top of the tree: what must run wherever the person is. */
@@ -41,7 +40,12 @@ export const routes: RouteObject[] = [
           { element: <AppLayout />, children: [{ path: HOME_PATH, element: <ProjectsPage /> }] },
         ],
       },
-      { path: '/relecture/:token', element: <ReviewPage /> },
+      // Loaded on demand: a reviewer downloads only this page, and the contractor's pages never carry the PDF
+      // viewer it will hold.
+      {
+        path: '/relecture/:token',
+        lazy: async () => ({ Component: (await import('@/routes/ReviewPage')).ReviewPage }),
+      },
       // The theme page is a development tool: it does not exist in the built application.
       ...(import.meta.env.DEV ? [{ path: '/theme', element: <ThemeCheck /> }] : []),
       { path: '*', element: <NotFoundPage /> },

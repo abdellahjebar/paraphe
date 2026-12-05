@@ -9,6 +9,9 @@ const FORBIDDEN: Record<string, string> = {
   'next-themes': 'we have our own theme module in src/lib/theme',
   shadcn: 'its stylesheet is vendored in src/styles/shadcn-base.css; the CLI is run with npx only',
   '@fontsource-variable/geist': 'the interface font is Inter, self-hosted in src/assets/fonts',
+  recharts:
+    'Dashboardblocks brings it with its chart and stat blocks; no screen needs a chart (third-party/dashboardblocks/PROVENANCE.md)',
+  shiki: 'Dashboardblocks brings it for the technical details of error-pages-03, which are left out',
 }
 
 describe('dependency policy', () => {
