@@ -37,17 +37,17 @@ export function UserMenu() {
   const logout = useLogout()
 
   return (
+    // The button is named by its own text, not by an aria-label: the person's name, then "menu du compte" for screen
+    // readers. So the name holds the text it shows (WCAG 2.5.3: someone who says "click Khawla" reaches it). The
+    // initials repeat the name: decoration. On a phone the name is hidden from sight only, so it is still read.
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          className="h-11 gap-2 px-2"
-          aria-label={`${SHELL.userMenu}, ${user.displayName}`}
-        >
-          <Avatar>
+        <Button variant="ghost" className="h-11 gap-2 px-2">
+          <Avatar aria-hidden>
             <AvatarFallback>{initialsOf(user.displayName)}</AvatarFallback>
           </Avatar>
-          <span className="hidden max-w-40 truncate sm:inline">{user.displayName}</span>
+          <span className="sr-only max-w-40 truncate sm:not-sr-only">{user.displayName}</span>
+          <span className="sr-only">{`, ${SHELL.userMenu}`}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-64">

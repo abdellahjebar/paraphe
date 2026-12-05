@@ -123,7 +123,7 @@ describe('AppLayout', () => {
 
   it('opens the account menu by keyboard, with the name, the address and the three themes', async () => {
     const { user } = setup()
-    const trigger = screen.getByRole('button', { name: 'Menu du compte, Khawla Lafrid' })
+    const trigger = screen.getByRole('button', { name: 'Khawla Lafrid, menu du compte' })
 
     trigger.focus()
     await user.keyboard('{Enter}')
@@ -142,7 +142,7 @@ describe('AppLayout', () => {
 
   it('switches to the dark theme from the menu and remembers it', async () => {
     const { user } = setup()
-    await user.click(screen.getByRole('button', { name: /Menu du compte/ }))
+    await user.click(screen.getByRole('button', { name: /menu du compte/ }))
 
     await user.click(await screen.findByRole('menuitemradio', { name: 'Sombre' }))
 
@@ -152,7 +152,7 @@ describe('AppLayout', () => {
 
   it('signs out from the menu and says so on the sign-in page', async () => {
     const { user, router } = setup()
-    await user.click(screen.getByRole('button', { name: /Menu du compte/ }))
+    await user.click(screen.getByRole('button', { name: /menu du compte/ }))
 
     await user.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }))
 

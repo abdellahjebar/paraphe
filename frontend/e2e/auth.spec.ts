@@ -71,7 +71,7 @@ test.describe('sign-in against the real backend', () => {
     await expect(page).toHaveURL(/\/projets$/)
     await expect(page.getByRole('heading', { level: 1, name: 'Mes chantiers' })).toBeVisible()
 
-    await page.getByRole('button', { name: /Menu du compte/ }).click()
+    await page.getByRole('button', { name: /menu du compte/ }).click()
     await page.getByRole('menuitem', { name: 'Se déconnecter' }).click()
     await expect(page).toHaveURL(/\/connexion$/)
     await expect(page.getByRole('status')).toContainText('Vous avez été déconnecté.')

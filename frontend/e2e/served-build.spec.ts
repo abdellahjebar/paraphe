@@ -83,7 +83,7 @@ test('draws and runs the whole interface without a single policy violation', asy
   await page.getByLabel('Mot de passe', { exact: true }).fill(ADMIN.password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Mes chantiers' })).toBeVisible()
-  await page.getByRole('button', { name: /Menu du compte/ }).click()
+  await page.getByRole('button', { name: /menu du compte/ }).click()
   await expect(page.getByRole('menuitemradio', { name: 'Clair' })).toBeVisible()
   await page.keyboard.press('Escape')
   await page.goto('/relecture/un-jeton-de-test')
