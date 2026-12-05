@@ -66,36 +66,55 @@ describe('LoginForm', () => {
     expect(await accessibilityViolations(container)).toEqual([])
   })
 
-  it('lists what is missing, repeats it at the field, moves the focus and sends nothing', async () => {
+  it('says at each field what is missing, focuses the first one and sends nothing', async () => {
     const { logins } = server(() => json(200, USER))
     const { user } = setup()
 
     await user.click(screen.getByRole('button', { name: 'Se connecter' }))
 
-    const summary = await screen.findByRole('alert')
-    expect(summary).toHaveFocus()
-    expect(summary).toHaveTextContent('Certains champs sont à corriger')
-    expect(summary).toHaveTextContent('Saisissez votre adresse e-mail.')
-    expect(summary).toHaveTextContent('Saisissez votre mot de passe.')
-    // At the field, with the hidden "Erreur :" prefix for screen readers.
-    expect(screen.getByLabelText('Adresse e-mail')).toHaveAccessibleDescription(
-      /Erreur\s*:\s*Saisissez votre adresse e-mail\./,
+    const email = screen.getByLabelText('Adresse e-mail')
+    expect(email).toHaveFocus()
+    expect(email).toBeInvalid()
+    // At the field, with the hidden "Erreur :" prefix for screen readers; no box at the top of the form.
+    expect(email).toHaveAccessibleDescription(/Erreur\s*:\s*Saisissez votre adresse e-mail\./)
+    expect(screen.getByLabelText('Mot de passe')).toHaveAccessibleDescription(
+      /Erreur\s*:\s*Saisissez votre mot de passe\./,
     )
-    expect(screen.getByLabelText('Adresse e-mail')).toBeInvalid()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(logins).toHaveLength(0)
   })
 
-  it('jumps to the field when its message in the summary is chosen', async () => {
+  it('focuses the password when only the password is missing', async () => {
     server(() => json(200, USER))
     const { user } = setup()
+    await user.type(screen.getByLabelText('Adresse e-mail'), 'khawla@exemple.test')
+
     await user.click(screen.getByRole('button', { name: 'Se connecter' }))
 
-    await user.click(await screen.findByRole('link', { name: 'Saisissez votre mot de passe.' }))
-
     expect(screen.getByLabelText('Mot de passe')).toHaveFocus()
+    expect(screen.getByLabelText('Adresse e-mail')).not.toBeInvalid()
   })
 
-  it('says the credentials are wrong without clearing anything that was typed', async () => {
+  it('catches an address that cannot be one, before asking the server', async () => {
+    const { logins } = server(() => json(200, USER))
+    const { user } = setup()
+    await user.type(screen.getByLabelText('Adresse e-mail'), 'jhff')
+    await user.type(screen.getByLabelText('Mot de passe'), 'un mot de passe')
+
+    await user.click(screen.getByRole('button', { name: 'Se connecter' }))
+
+    const email = screen.getByLabelText('Adresse e-mail')
+    expect(email).toHaveFocus()
+    expect(email).toHaveAccessibleDescription(
+      /Saisissez une adresse e-mail valide, par exemple nom@entreprise\.fr/,
+    )
+    expect(logins).toHaveLength(0)
+
+    await user.type(email, '@exemple.test')
+    expect(email).not.toBeInvalid()
+  })
+
+  it('says the credentials are wrong in one line, without clearing anything that was typed', async () => {
     server(() => json(401, { status: 401, code: 'INVALID_CREDENTIALS' }))
     const { user, onSignedIn } = setup()
     await user.type(screen.getByLabelText('Adresse e-mail'), 'khawla@exemple.test')
@@ -103,10 +122,9 @@ describe('LoginForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Se connecter' }))
 
-    const summary = await screen.findByRole('alert')
-    expect(summary).toHaveTextContent('Connexion impossible')
-    expect(summary).toHaveTextContent('L’adresse e-mail ou le mot de passe est incorrect.')
-    expect(summary).toHaveFocus()
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'L’adresse e-mail ou le mot de passe est incorrect.',
+    )
     expect(screen.getByLabelText('Adresse e-mail')).toHaveValue('khawla@exemple.test')
     expect(screen.getByLabelText('Mot de passe')).toHaveValue('pas le bon mot de passe')
     expect(onSignedIn).not.toHaveBeenCalled()
@@ -122,9 +140,9 @@ describe('LoginForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Se connecter' }))
 
-    const summary = await screen.findByRole('alert')
-    expect(summary).toHaveTextContent('Trop de tentatives de connexion')
-    expect(summary).not.toHaveTextContent('Account locked')
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Trop de tentatives de connexion')
+    expect(alert).not.toHaveTextContent('Account locked')
   })
 
   it('signs in: hands over the user and makes them the session', async () => {
@@ -192,5 +210,12 @@ describe('LoginForm', () => {
     await user.paste('collé depuis un gestionnaire')
 
     expect(screen.getByLabelText('Mot de passe')).toHaveValue('collé depuis un gestionnaire')
+  })
+
+  it('says whom to ask for an account or a forgotten password, since there is no sign-up', () => {
+    server(() => json(200, USER))
+    setup()
+
+    expect(screen.getByText(/Demandez à l’administrateur de votre entreprise/)).toBeInTheDocument()
   })
 })

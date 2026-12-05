@@ -10,7 +10,6 @@ export const COMMON = {
   showPassword: 'Afficher le mot de passe',
   /** Read by screen readers before an inline error, so the error is not announced as plain text. */
   errorPrefix: 'Erreur : ',
-  errorSummaryTitle: 'Certains champs sont à corriger',
   loading: 'Chargement en cours',
   close: 'Fermer',
   more: 'Plus de pages',
@@ -32,7 +31,16 @@ export const LOGIN = {
   submitting: 'Connexion en cours',
   emailRequired: 'Saisissez votre adresse e-mail.',
   passwordRequired: 'Saisissez votre mot de passe.',
-  failureTitle: 'Connexion impossible',
+  emailInvalid: 'Saisissez une adresse e-mail valide, par exemple nom@entreprise.fr',
+  noAccount: 'Pas de compte, ou mot de passe oublié ? Demandez à l’administrateur de votre entreprise.',
+} as const
+
+/** The blue panel beside the sign-in and password forms. Decorative: hidden from screen readers. */
+export const AUTH_PANEL = {
+  tagline: 'Chaque plan, chaque visa, au même endroit.',
+  steps: ['Diffusé', 'En revue', 'Visé'],
+  /** The word on the approval stamp of the drawing, beside each page. */
+  stamp: { signIn: 'Visé', password: 'Dernière étape' },
 } as const
 
 export const CHANGE_PASSWORD = {
@@ -42,12 +50,27 @@ export const CHANGE_PASSWORD = {
     'Votre compte vient d’être créé. Pour continuer, remplacez le mot de passe provisoire par le vôtre.',
   currentLabel: 'Mot de passe provisoire',
   newLabel: 'Nouveau mot de passe',
-  newHint: 'Au moins 15 caractères. Une phrase facile à retenir convient très bien.',
+  newHint: 'Une phrase facile à retenir convient très bien. Les mots de passe trop courants sont refusés.',
   currentRequired: 'Saisissez votre mot de passe provisoire.',
   newRequired: 'Saisissez votre nouveau mot de passe.',
   submit: 'Enregistrer et continuer',
   submitting: 'Enregistrement en cours',
-  failureTitle: 'Le mot de passe n’a pas été modifié',
+  eyebrow: 'Dernière étape',
+  /** The visible counter under the new password: "12 / 15" under the minimum, "17 caractères" from it on. */
+  lengthCount: (length: number, min: number) => `${length}\u00a0/\u00a0${min}`,
+  lengthDone: (length: number) => `${length}\u00a0caractères`,
+  rulesTitle: 'Règles du mot de passe',
+  rules: {
+    length: 'Au moins 15 caractères',
+    variety: 'Au moins 5 caractères différents',
+    name: 'Sans « paraphe » ni le nom de votre adresse e‑mail',
+  },
+  /** Read after each rule by screen readers, since the tick is only drawn. */
+  ruleMet: ' : respectée',
+  ruleNotMet: ' : pas encore respectée',
+  /** Announced when a rule is met or lost, not at each key. */
+  rulesMet: (met: number, total: number) =>
+    met <= 1 ? `${met}\u00a0règle sur ${total} respectée.` : `${met}\u00a0règles sur ${total} respectées.`,
 } as const
 
 export const SESSION = {

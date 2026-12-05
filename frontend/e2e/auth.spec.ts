@@ -45,8 +45,9 @@ test.describe('sign-in against the real backend', () => {
 
     await page.getByRole('button', { name: 'Se connecter' }).click()
 
-    await expect(page.getByRole('alert')).toContainText('Saisissez votre adresse e-mail.')
-    await expect(page.getByRole('alert')).toBeFocused()
+    const email = page.getByLabel('Adresse e-mail')
+    await expect(email).toBeFocused()
+    await expect(email).toHaveAccessibleDescription(/Saisissez votre adresse e-mail\./)
     expect(calls).toEqual([])
   })
 
@@ -108,18 +109,21 @@ test.describe('sign-in against the real backend', () => {
     await page.getByLabel('Mot de passe provisoire').fill(NEWCOMER.temporary)
     await newPassword.fill('trop court')
     await change.click()
-    await expect(page.getByRole('alert')).toContainText('au moins 15 caractères')
+    await expect(newPassword).toHaveAccessibleDescription(/au moins 15 caractères/)
+    await expect(newPassword).toBeFocused()
 
     // a famous password
     await newPassword.fill('passwordpassword')
     await change.click()
-    await expect(page.getByRole('alert')).toContainText('trop courant')
+    await expect(newPassword).toHaveAccessibleDescription(/trop courant/)
 
     // the wrong temporary password
     await page.getByLabel('Mot de passe provisoire').fill('pas le bon mot de passe provisoire')
     await newPassword.fill(NEWCOMER.chosen)
     await change.click()
-    await expect(page.getByRole('alert')).toContainText('Le mot de passe actuel est incorrect.')
+    await expect(page.getByLabel('Mot de passe provisoire')).toHaveAccessibleDescription(
+      /Le mot de passe actuel est incorrect\./,
+    )
 
     // the right one
     await page.getByLabel('Mot de passe provisoire').fill(NEWCOMER.temporary)
