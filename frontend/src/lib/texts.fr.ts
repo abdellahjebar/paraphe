@@ -112,7 +112,8 @@ export const SHELL = {
   openMenu: 'Ouvrir le menu',
   menuTitle: 'Menu',
   projects: 'Chantiers',
-  userMenu: 'Menu du compte',
+  /** Read after the person's name on the account button: "Khawla Lafrid, menu du compte". */
+  userMenu: 'menu du compte',
   signedInAs: 'Connecté en tant que',
   theme: 'Thème',
   themeLight: 'Clair',

@@ -63,7 +63,7 @@ async function signIn(user: ReturnType<typeof userEvent.setup>) {
 }
 
 async function signOutFromMenu(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Menu du compte, Khawla' }))
+  await user.click(screen.getByRole('button', { name: 'Khawla, menu du compte' }))
   await user.click(await screen.findByRole('menuitem', { name: 'Se déconnecter' }))
 }
 
