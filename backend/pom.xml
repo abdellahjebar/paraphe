@@ -15,7 +15,7 @@
     <properties>
         <java.version>25</java.version>
         <archunit.version>1.5.1</archunit.version>
-        <springdoc.version>3.1.1</springdoc.version>
+        <springdoc.version>3.2.1</springdoc.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <!-- The web interface is built and packaged with the backend. -Dskip.frontend=true skips it. -->
         <skip.frontend>false</skip.frontend>
