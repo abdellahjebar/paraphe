@@ -1,5 +1,6 @@
 'use client'
 
+import { CircleAlertIcon } from 'lucide-react'
 import { useMemo } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/lib/utils'
@@ -207,11 +208,22 @@ function FieldError({
   }
 
   return (
-    <div data-slot="field-error" className={cn('text-sm font-normal text-destructive', className)} {...props}>
-      {/* Paraphe: read by screen readers so the message is announced as an error. No role="alert" here: the summary
-          at the top of the form is the one that announces, and a second alert would read everything twice. */}
-      <span className="sr-only">{COMMON.errorPrefix}</span>
-      {content}
+    <div
+      data-slot="field-error"
+      className={cn(
+        'flex items-start gap-1.5 text-[0.8125rem] leading-5 font-normal text-destructive',
+        className,
+      )}
+      {...props}
+    >
+      {/* Paraphe (decision 38): a small icon and the message under the field. No role="alert": the focus moves to
+          the first field in error, and the field reads this message as its description; the hidden prefix says it
+          is an error. */}
+      <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <span>
+        <span className="sr-only">{COMMON.errorPrefix}</span>
+        {content}
+      </span>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CSRF_COOKIE } from '@/lib/api/client'
 import { createQueryClient } from '@/lib/query'
@@ -40,7 +40,7 @@ function setup() {
   const onChanged = vi.fn()
   const view = render(
     <QueryClientProvider client={client}>
-      <ChangePasswordForm onChanged={onChanged} />
+      <ChangePasswordForm email={CHANGED.email} onChanged={onChanged} />
     </QueryClientProvider>,
   )
   return { client, onChanged, ...view, user: userEvent.setup() }
@@ -70,9 +70,9 @@ describe('ChangePasswordForm', () => {
     server(() => json(200, CHANGED))
     setup()
 
-    expect(screen.getByLabelText('Nouveau mot de passe')).toHaveAccessibleDescription(
-      /Au moins 15 caractères/,
-    )
+    const field = screen.getByLabelText('Nouveau mot de passe')
+    expect(field).toHaveAccessibleDescription(/Au moins 15\scaractères/)
+    expect(field).toHaveAccessibleDescription(/Les mots de passe trop courants sont refusés/)
   })
 
   it('has no automatic accessibility violation', async () => {
@@ -81,37 +81,38 @@ describe('ChangePasswordForm', () => {
     expect(await accessibilityViolations(container)).toEqual([])
   })
 
-  it('lists what is missing without sending anything', async () => {
+  it('says at each field what is missing, focuses the first one and sends nothing', async () => {
     const { requests } = server(() => json(200, CHANGED))
     const { user } = setup()
 
     await user.click(screen.getByRole('button', { name: 'Enregistrer et continuer' }))
 
-    const summary = await screen.findByRole('alert')
-    expect(summary).toHaveFocus()
-    expect(summary).toHaveTextContent('Certains champs sont à corriger')
-    expect(summary).toHaveTextContent('Saisissez votre mot de passe provisoire.')
-    expect(summary).toHaveTextContent('Saisissez votre nouveau mot de passe.')
+    const temporary = screen.getByLabelText('Mot de passe provisoire')
+    expect(temporary).toHaveFocus()
+    expect(temporary).toBeInvalid()
+    expect(temporary).toHaveAccessibleDescription(/Erreur\s*:\s*Saisissez votre mot de passe provisoire\./)
+    expect(screen.getByLabelText('Nouveau mot de passe')).toHaveAccessibleDescription(
+      /Erreur\s*:\s*Saisissez votre nouveau mot de passe\./,
+    )
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(requests).toHaveLength(0)
   })
 
-  it('shows a too short password with the length the server asked for, at the field and in the summary', async () => {
+  it('shows a too short password at the field, with the length the server asked for, and focuses it', async () => {
     server(() => json(422, { status: 422, code: 'WEAK_PASSWORD', reason: 'TOO_SHORT', limit: 15 }))
     const { user } = setup()
     await fill(user, 'provisoire-12345', 'trop court')
 
     await user.click(screen.getByRole('button', { name: 'Enregistrer et continuer' }))
 
-    const summary = await screen.findByRole('alert')
-    expect(summary).toHaveTextContent('Le mot de passe n’a pas été modifié')
-    expect(summary).toHaveTextContent('Le mot de passe doit comporter au moins 15 caractères.')
-    expect(summary).toHaveFocus()
-    expect(screen.getByLabelText('Nouveau mot de passe')).toBeInvalid()
-    expect(screen.getByLabelText('Nouveau mot de passe')).toHaveAccessibleDescription(
-      /Au moins 15 caractères\. Une phrase.*Erreur\s*:\s*Le mot de passe doit comporter au moins 15 caractères\./,
+    const field = screen.getByLabelText('Nouveau mot de passe')
+    await waitFor(() => expect(field).toHaveFocus())
+    expect(field).toBeInvalid()
+    expect(field).toHaveAccessibleDescription(
+      /^Erreur\s*:\s*Le mot de passe doit comporter au moins 15 caractères\..*Une phrase/,
     )
     // nothing typed is lost
-    expect(screen.getByLabelText('Nouveau mot de passe')).toHaveValue('trop court')
+    expect(field).toHaveValue('trop court')
   })
 
   it('tells a common password apart from a short one', async () => {
@@ -121,7 +122,11 @@ describe('ChangePasswordForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Enregistrer et continuer' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ce mot de passe est trop courant.')
+    await waitFor(() =>
+      expect(screen.getByLabelText('Nouveau mot de passe')).toHaveAccessibleDescription(
+        /Ce mot de passe est trop courant\./,
+      ),
+    )
   })
 
   it('points at the temporary password when that is the wrong one', async () => {
@@ -131,12 +136,25 @@ describe('ChangePasswordForm', () => {
 
     await user.click(screen.getByRole('button', { name: 'Enregistrer et continuer' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Le mot de passe actuel est incorrect.')
-    expect(screen.getByLabelText('Mot de passe provisoire')).toBeInvalid()
+    const temporary = screen.getByLabelText('Mot de passe provisoire')
+    await waitFor(() => expect(temporary).toHaveFocus())
+    expect(temporary).toHaveAccessibleDescription(/Le mot de passe actuel est incorrect\./)
+    expect(temporary).toBeInvalid()
     expect(screen.getByLabelText('Nouveau mot de passe')).not.toBeInvalid()
   })
 
-  it('shows any other failure for the form as a whole', async () => {
+  it('takes the message away as soon as the field is typed in again', async () => {
+    server(() => json(200, CHANGED))
+    const { user } = setup()
+    await user.click(screen.getByRole('button', { name: 'Enregistrer et continuer' }))
+
+    await user.type(screen.getByLabelText('Mot de passe provisoire'), 'p')
+
+    expect(screen.getByLabelText('Mot de passe provisoire')).not.toBeInvalid()
+    expect(screen.getByLabelText('Nouveau mot de passe')).toBeInvalid()
+  })
+
+  it('shows any other failure in one line above the button', async () => {
     server(() => json(500, { status: 500, code: 'INTERNAL_ERROR', correlationId: 'abc' }))
     const { user } = setup()
     await fill(user, 'provisoire-12345', 'une nouvelle phrase de passe')
@@ -171,5 +189,66 @@ describe('ChangePasswordForm', () => {
 
     expect(screen.getByLabelText('Mot de passe provisoire')).toHaveAttribute('type', 'text')
     expect(screen.getByLabelText('Nouveau mot de passe')).toHaveAttribute('type', 'password')
+  })
+
+  it('shows the length against the minimum, counting characters as the server does', async () => {
+    server(() => json(200, CHANGED))
+    const { user } = setup()
+    const counter = screen.getByTestId('password-length')
+    expect(counter).toHaveTextContent(/^0\s\/\s15$/)
+
+    await user.type(screen.getByLabelText('Nouveau mot de passe'), 'douze lettre')
+    expect(counter).toHaveTextContent(/^12\s\/\s15$/)
+
+    await user.type(screen.getByLabelText('Nouveau mot de passe'), '😀')
+    expect(counter).toHaveTextContent(/^13\s\/\s15$/)
+
+    await user.type(screen.getByLabelText('Nouveau mot de passe'), ' et plus')
+    expect(counter).toHaveTextContent(/^21\scaractères$/)
+  })
+
+  it('lists the rules and ticks them off while the person types', async () => {
+    server(() => json(200, CHANGED))
+    const { user } = setup()
+    const rules = screen.getByRole('list', { name: 'Règles du mot de passe' })
+    const items = within(rules).getAllByRole('listitem')
+    expect(items).toHaveLength(3)
+    expect(items.every((item) => !item.hasAttribute('data-met'))).toBe(true)
+
+    await user.type(screen.getByLabelText('Nouveau mot de passe'), 'abcde')
+    expect(items.map((item) => item.hasAttribute('data-met'))).toEqual([false, true, true])
+
+    await user.type(screen.getByLabelText('Nouveau mot de passe'), ' paraphe ok')
+    expect(items.map((item) => item.hasAttribute('data-met'))).toEqual([true, true, false])
+    expect(items[2]).toHaveTextContent(/pas encore respectée$/)
+  })
+
+  it('refuses the name of the address in the password, as the server does', async () => {
+    server(() => json(200, CHANGED))
+    const { user } = setup()
+    await user.type(screen.getByLabelText('Nouveau mot de passe'), 'Mon jardin de Khawla')
+
+    const name = screen.getAllByRole('listitem')[2]
+    expect(name).not.toHaveAttribute('data-met')
+  })
+
+  it('says how many rules are met when that changes, not at every key', async () => {
+    server(() => json(200, CHANGED))
+    const { user } = setup()
+    const status = screen.getByText('', { selector: '[aria-live="polite"]' })
+    expect(status).toBeEmptyDOMElement()
+
+    await user.type(screen.getByLabelText('Nouveau mot de passe'), 'abcde')
+    expect(status).toHaveTextContent(/^2\srègles sur 3 respectées\.$/)
+
+    await user.type(screen.getByLabelText('Nouveau mot de passe'), 'fghijklmnop')
+    expect(status).toHaveTextContent(/^3\srègles sur 3 respectées\.$/)
+  })
+
+  it('tells the person this is the last step before the application', () => {
+    server(() => json(200, CHANGED))
+    setup()
+
+    expect(screen.getByText('Dernière étape')).toBeInTheDocument()
   })
 })

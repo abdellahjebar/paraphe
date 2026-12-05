@@ -62,7 +62,7 @@ from `src/lib/texts.fr.ts` (checked by `src/components/ui/no-hard-coded-text.tes
 | Command | GodUI | Default title and description from our texts | Quick search |
 | Progress, Skeleton | GodUI | none | Hide a skeleton from assistive technology when it is only decoration |
 | Sonner (toaster) | GodUI | Follows our theme module instead of `next-themes`; edge `--input` | A toast is never the only confirmation (decision 46) |
-| Field | shadcn/ui | `FieldError` has the hidden "Erreur :" prefix, and no `role="alert"`: the summary at the top announces, a second alert would read everything twice | Decision 38 |
+| Field | shadcn/ui | `FieldError` has a small icon and the hidden "Erreur :" prefix, and no `role="alert"`: the focus goes to the field, which reads it as its description | Decision 38 |
 | Label, Card, Alert, Badge, Avatar, Separator | shadcn/ui | none | Alert carries `role="alert"`: use it only for real warnings |
 | Breadcrumb | shadcn/ui | Labels from our texts | |
 | Spinner | shadcn/ui | Label from our texts | Announce the busy state where it matters (decision 48) |
@@ -74,15 +74,20 @@ is already being sent (decision 43).
 
 | Block | Decision | Note |
 |---|---|---|
-| `login-05` (shadcn registry, supplied by the owner, read in full on 2026-11-02) | **Adopted for the sign-in page** | Kept: the layout, a centred narrow column (name, title, one line of help, fields, button). Changed: the password field is added, the social buttons, the "Sign up" link and the terms notice are removed, every text comes from `texts.fr.ts`, `cn` and the registry's icon component are not used. The block is stored unchanged, with its provenance, in `frontend/third-party/shadcn-login-05/`; the page is `routes/LoginPage.tsx` and `features/auth/LoginForm.tsx`. |
-| `signup-04` (shadcn registry, supplied by the owner, read in full on 2026-11-02) | **Adopted for the page where a new account chooses its password** | Kept: the layout idea (one form centred on the page), shared with the sign-in page. Changed: no image column, no e-mail field, no second password field (decision 42), no social buttons, no terms notice, no "8 characters" rule (the server requires 15 and says why), every text from `texts.fr.ts`. Stored unchanged, with its provenance, in `frontend/third-party/shadcn-signup-04/`; the page is `routes/ChangePasswordPage.tsx` with `features/auth/ChangePasswordForm.tsx`. |
+| `login-02` (shadcn registry, chosen by the owner, read in full on 2026-12-05) | **Adopted for the sign-in and password pages** (replaces `login-05`) | Kept: the two columns, the brand at the top of the form column, the form centred below it. Changed: the image becomes the brand panel (a band above the form on a narrow screen), the logo replaces the placeholder name, `max-w-sm` instead of `max-w-xs`, the reset and sign-up links become one sentence saying whom to ask, the social button is removed, every text from `texts.fr.ts`. Stored unchanged, with its provenance, in `frontend/third-party/shadcn-login-02/`; the frame is `features/auth/AuthLayout.tsx` (decision 25b). |
+| `login-05` (shadcn registry, supplied by the owner, read in full on 2026-11-02) | **Replaced by `login-02`** (2026-12-05); was adopted for the sign-in page | Kept: the layout, a centred narrow column (name, title, one line of help, fields, button). Changed: the password field is added, the social buttons, the "Sign up" link and the terms notice are removed, every text comes from `texts.fr.ts`, `cn` and the registry's icon component are not used. The block is stored unchanged, with its provenance, in `frontend/third-party/shadcn-login-05/`; the page is `routes/LoginPage.tsx` and `features/auth/LoginForm.tsx`. |
+| `signup-04` (shadcn registry, supplied by the owner, read in full on 2026-11-02) | **Adopted for the fields of the page where a new account chooses its password** | Kept: the fields; the page now shares the `login-02` frame with the sign-in page. Changed: no image column, no e-mail field, no second password field (decision 42), no social buttons, no terms notice, no "8 characters" rule (the server requires 15 and says why), every text from `texts.fr.ts`. Stored unchanged, with its provenance, in `frontend/third-party/shadcn-signup-04/`; the page is `routes/ChangePasswordPage.tsx` with `features/auth/ChangePasswordForm.tsx`. |
 
 ## Our own components
 
 | Component | Where | What it does |
 |---|---|---|
-| ErrorSummary | `components/app/` | Lists what went wrong at the top of a form, takes the focus on each failed attempt, links to each field |
-| PasswordInput | `components/app/` | A password field with a show/hide control; never blocks pasting |
+| FormAlert | `components/app/` | A problem with the form as a whole (wrong credentials, lock-out, server down): one quiet line above the button, read once (decision 38). Replaces the error summary |
+| PasswordInput | `components/app/` | A password field with a show/hide control inside it (GodUI `InputGroup`); never blocks pasting; hides the browser's own reveal button |
+| AuthLayout | `features/auth/` | The frame of the sign-in and password pages, phone first: logo and form alone on a phone, the brand panel across the top on a tablet, two columns from the block `login-02` on a computer (decision 25b) |
+| BrandPanel | `features/auth/` | The blue panel of those pages: plan grid, the drawing, tagline, steps of a visa; decorative, enters once (decision 25b) |
+| BlueprintSheet | `features/auth/` | The construction drawing of the panel, our own SVG: lines drawn one by one, the stamp, the paraphe; still with reduced motion |
+| PasswordChecklist | `features/auth/` | Under a new password: a length bar and counter, the rules ticked off while typing, the count of rules met announced when it changes (decision 25c) |
 | LoginForm | `features/auth/` | The sign-in form: checked when sent, nothing cleared, one request at a time |
 | ChangePasswordForm | `features/auth/` | The mandatory first password change: no confirmation field (the password can be shown), the server says why a password is refused |
 | Logo | `components/app/` | The logo, full or mark alone; colours from the theme, accessible name "Paraphe" unless decorative ([brand.md](brand.md)) |

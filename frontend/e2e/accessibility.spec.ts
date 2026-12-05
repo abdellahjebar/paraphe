@@ -69,7 +69,7 @@ for (const theme of THEMES) {
     test('sign-in with an error shown has no violation', async ({ page }) => {
       await page.goto('/connexion')
       await page.getByRole('button', { name: 'Se connecter' }).click()
-      await expect(page.getByRole('alert')).toBeVisible()
+      await expect(page.getByText('Saisissez votre adresse e-mail.')).toBeVisible()
 
       expect(await scan(page)).toEqual([])
     })
@@ -94,7 +94,7 @@ for (const theme of THEMES) {
     test('password page with an error shown has no violation', async ({ page }) => {
       await signInAsNewcomer(page)
       await page.getByRole('button', { name: 'Enregistrer et continuer' }).click()
-      await expect(page.getByRole('alert')).toBeVisible()
+      await expect(page.getByText('Saisissez votre mot de passe provisoire.')).toBeVisible()
 
       expect(await scan(page)).toEqual([])
     })

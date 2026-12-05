@@ -32,6 +32,7 @@
 @import 'tw-animate-css';
 @import './shadcn-base.css';
 @import './godui-motion.css';
+@import './brand-panel.css';
 
 @theme inline {
   --font-sans:

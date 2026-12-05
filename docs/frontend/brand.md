@@ -59,6 +59,21 @@ The drawing is unchanged; only how it is built:
 | Colours as theme variables, the name as `currentColor` | No colour written in a component (lint rule), and the name follows the theme |
 | Favicons and the touch icon rendered from the cleaned mark | One source for every size |
 
+## The drawing of the sign-in pages
+
+The blue panel beside the sign-in and password forms (decision 25b) shows a construction drawing receiving its visa:
+a floor plan, an approval stamp, a paraphe in the title block. It is **our own drawing**, written in SVG in
+`frontend/src/features/auth/BlueprintSheet.tsx`, not an image: it is drawn in the colour of the text it sits on (the
+white of the logo on the brand blue), each line can be animated, and it weighs a few kilobytes. It was preferred to
+generated images and to animated components from Aceternity UI, VantaUI (licences that forbid publishing their source
+in a public repository) and Cult UI or Motion (an animation library, where the project animates in CSS only).
+
+| Rule | Value |
+| --- | --- |
+| Colours | The brand blue behind, the white of the logo for every line; the sheet a white at 7 % |
+| Stamp | "Visé" beside the sign-in, "Dernière étape" beside the password choice; Inter, bold, capitals, double border, slanted 8° |
+| Motion | Once, under five seconds; nothing moves with reduced motion |
+
 ## Still to do
 
 A trademark search (INPI, OMPIC, EUIPO) for the name and the mark, before any publication.
