@@ -24,6 +24,13 @@
   --danger-muted: oklch(0.971 0.013 17.38);
   --info: oklch(0.45 0.021 213.5);
   --info-muted: oklch(0.963 0.002 197.1);
+
+  /*
+   * The colours of the logo (docs/frontend/brand.md): its blue (#3A56F8) and the white drawn on it. The same in both
+   * themes: a logo does not change colour. White on the blue: 5.5:1; the blue against the dark page: 3.4:1.
+   */
+  --brand: oklch(0.541 0.241 268.724);
+  --brand-foreground: oklch(1 0 0);
 }
 
 /*
@@ -59,4 +66,6 @@
   --color-danger-muted: var(--danger-muted);
   --color-info: var(--info);
   --color-info-muted: var(--info-muted);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
 }

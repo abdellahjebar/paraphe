@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
+import { Logo } from '@/components/app/Logo'
 import { SkipLink } from '@/components/app/SkipLink'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -7,7 +8,7 @@ import { HOME_PATH, useSessionUser } from '@/features/auth/guards'
 import { MainNav } from '@/features/shell/MainNav'
 import { MobileNav } from '@/features/shell/MobileNav'
 import { UserMenu } from '@/features/shell/UserMenu'
-import { COMMON, SHELL } from '@/lib/texts.fr'
+import { SHELL } from '@/lib/texts.fr'
 
 const CONTENT_ID = 'contenu'
 
@@ -41,9 +42,10 @@ export function AppLayout() {
           <Link
             to={HOME_PATH}
             aria-label={SHELL.home}
-            className="rounded-md px-2 py-2 text-xl font-bold text-foreground no-underline"
+            className="rounded-md px-2 py-2 text-foreground no-underline"
           >
-            {COMMON.productName}
+            {/* The link already says where it goes (aria-label): the logo inside is decoration. */}
+            <Logo decorative className="h-7" />
           </Link>
           <nav aria-label={SHELL.mainNavigation} className="ms-4 hidden md:block">
             <MainNav />

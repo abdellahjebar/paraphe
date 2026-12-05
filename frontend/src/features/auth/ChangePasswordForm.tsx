@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Logo } from '@/components/app/Logo'
 import { ErrorSummary, type ErrorSummaryItem } from '@/components/app/ErrorSummary'
 import { PasswordInput } from '@/components/app/PasswordInput'
 import { Button } from '@/components/ui/button'
@@ -88,7 +89,7 @@ export function ChangePasswordForm({ onChanged }: ChangePasswordFormProps) {
     <form noValidate onSubmit={submit} className="w-full">
       <FieldGroup>
         <div className="flex flex-col items-center gap-2 text-center">
-          <p className="text-xl font-semibold">{COMMON.productName}</p>
+          <Logo className="mb-2 h-9" />
           <h1 className="text-2xl leading-snug font-semibold md:text-[1.75rem]">{CHANGE_PASSWORD.title}</h1>
           <FieldDescription>{CHANGE_PASSWORD.description}</FieldDescription>
         </div>
