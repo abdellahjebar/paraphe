@@ -85,10 +85,11 @@ as soon as a second developer joins.
 - Good: a compromised third-party action cannot come in through a moved tag.
 - Bad: every commit must be clean; a messy branch pollutes the history for good.
 - Bad: the history of `main` is not linear; it is read with `--first-parent`.
-- Bad: a pull request opened with the workflow token starts no workflow. The release workflow therefore starts the
-  required checks on the version pull request itself (`workflow_dispatch`, the one event that token may trigger).
-- Bad: the repository lets workflows open pull requests, which release-please needs for the version pull request;
-  only the release workflow asks for the write permission that uses it.
+- Bad: a pull request opened with the workflow token starts no workflow, and checks started by `workflow_dispatch`
+  do not count for a pull request (tried first, issue #36). release-please therefore works with a token of a GitHub App
+  installed on the repository: generated for each run, valid one hour, limited to contents and pull requests, and not
+  tied to a person. Its client id is the variable `RELEASE_APP_CLIENT_ID`, its private key the secret
+  `RELEASE_APP_PRIVATE_KEY`. Workflows are not allowed to open pull requests themselves.
 - Bad: the root version of `package-lock.json` is not updated by release-please (no effect on `npm ci`).
 - Not available on a personal account: the merge queue (organisations only). Not needed with one developer.
 
