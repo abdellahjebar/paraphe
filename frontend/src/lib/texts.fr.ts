@@ -97,6 +97,57 @@ export const COMING = {
   text: 'Cet écran arrive bientôt.',
 } as const
 
+/**
+ * The reviewer's page, opened from a personal link, without an account. The tab title stays neutral: no document
+ * or company name, so that a link preview in a messaging app shows nothing of the project (decision 28).
+ */
+export const REVIEWER = {
+  pageTitle: 'Relecture',
+  loading: 'Chargement du document en cours',
+  revision: (label: string) => `Indice ${label}`,
+  linkValidUntil: (date: string) => `Lien valable jusqu’au ${date}`,
+  openPlan: 'Ouvrir le plan',
+  downloadPlan: 'Télécharger le plan',
+  planDetails: (pages: number, size: string) => `${pages} page${pages > 1 ? 's' : ''} · ${size}`,
+  answerTitle: 'Votre réponse',
+  answerRequired: 'Choisissez une réponse.',
+  /** One line under each answer, by what the answer does, whatever the label the project gave it. */
+  effectHint: {
+    APPROVING: 'Le document est visé, sans rien à reprendre.',
+    APPROVING_WITH_RESERVES: 'Le document est visé, avec des points à corriger : détaillez-les ci-dessous.',
+    INFORMATIVE: 'Vous avez pris connaissance du document, sans le viser.',
+    BLOCKING: 'Le document ne peut pas être visé en l’état : précisez ce qui doit être repris.',
+  },
+  commentLabel: 'Commentaire',
+  commentHint: 'Facultatif. Vos observations, telles que vous les écririez sur le plan.',
+  commentTooLong: (max: number) => `Le commentaire ne doit pas dépasser ${max} caractères.`,
+  submit: 'Envoyer ma réponse',
+  submitting: 'Envoi de votre réponse en cours',
+  recordedTitle: 'Réponse enregistrée',
+  recordedAt: (date: string, time: string) => `Le ${date} à ${time}`,
+  recordedHint:
+    'Vous pouvez la modifier tant que le lien est valable. La réponse précédente reste dans l’historique.',
+  change: 'Modifier ma réponse',
+  enteredByOther: 'Cette réponse a été saisie pour vous par l’entreprise, à partir de vos indications.',
+  supersededTitle: 'Un indice plus récent existe',
+  supersededText: 'Ce plan a été remplacé. Votre réponse sur cet indice sera quand même enregistrée.',
+  unusableTitle: 'Ce lien ne fonctionne plus',
+  unusableText:
+    'Il a peut-être expiré, été remplacé par un nouveau lien, ou il est incomplet. Demandez un nouveau lien à la personne qui vous l’a envoyé.',
+  errorTitle: 'La page n’a pas pu être chargée',
+  sendErrorTitle: 'Votre réponse n’est pas encore partie',
+  keptHint: 'Ce que vous avez saisi est conservé.',
+  retry: 'Réessayer',
+  planUnavailable: 'Le plan ne peut pas s’afficher ici. Téléchargez-le pour l’ouvrir sur votre appareil.',
+  answer: 'Répondre',
+  closePlan: 'Fermer le plan',
+  previousPage: 'Page précédente',
+  nextPage: 'Page suivante',
+  pageOf: (page: number, pages: number) => `Page ${page} sur ${pages}`,
+  zoomIn: 'Agrandir',
+  zoomOut: 'Réduire',
+} as const
+
 export const SESSION_WARNING = {
   title: 'Votre session va se terminer',
   description:

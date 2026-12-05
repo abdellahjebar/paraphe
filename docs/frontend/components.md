@@ -13,6 +13,8 @@ libraries side by side.
 |---|---|
 | Primitives (button, field, dialog, menu, tabs...) | GodUI (shadcn/ui new-york-v4 on Radix, with CSS motion), and shadcn/ui new-york-v4 for what GodUI does not have; copied into `frontend/src/components/ui/` |
 | Blocks adapted from a third party | `frontend/src/components/blocks/`, with a provenance header |
+| Page blocks (error pages, choice cards, tables, app shell...) | Dashboardblocks, **free blocks only** (MIT); provenance and rules in `frontend/third-party/dashboardblocks/PROVENANCE.md` |
+| PDF viewer | react-pdf (MIT) on PDF.js (Apache-2.0), loaded on the reviewer's page only |
 | Our own components (status badge, reviewer cell, PDF viewer...) | `frontend/src/components/app/` |
 | Table | TanStack Table, dressed with the primitives |
 | Forms | React Hook Form and Zod, with the `Field` primitive |
@@ -77,6 +79,44 @@ is already being sent (decision 43).
 | `login-02` (shadcn registry, chosen by the owner, read in full on 2026-12-05) | **Adopted for the sign-in and password pages** (replaces `login-05`) | Kept: the two columns, the brand at the top of the form column, the form centred below it. Changed: the image becomes the brand panel (a band above the form on a narrow screen), the logo replaces the placeholder name, `max-w-sm` instead of `max-w-xs`, the reset and sign-up links become one sentence saying whom to ask, the social button is removed, every text from `texts.fr.ts`. Stored unchanged, with its provenance, in `frontend/third-party/shadcn-login-02/`; the frame is `features/auth/AuthLayout.tsx` (decision 25b). |
 | `login-05` (shadcn registry, supplied by the owner, read in full on 2026-11-02) | **Replaced by `login-02`** (2026-12-05); was adopted for the sign-in page | Kept: the layout, a centred narrow column (name, title, one line of help, fields, button). Changed: the password field is added, the social buttons, the "Sign up" link and the terms notice are removed, every text comes from `texts.fr.ts`, `cn` and the registry's icon component are not used. The block is stored unchanged, with its provenance, in `frontend/third-party/shadcn-login-05/`; the page is `routes/LoginPage.tsx` and `features/auth/LoginForm.tsx`. |
 | `signup-04` (shadcn registry, supplied by the owner, read in full on 2026-11-02) | **Adopted for the fields of the page where a new account chooses its password** | Kept: the fields; the page now shares the `login-02` frame with the sign-in page. Changed: no image column, no e-mail field, no second password field (decision 42), no social buttons, no terms notice, no "8 characters" rule (the server requires 15 and says why), every text from `texts.fr.ts`. Stored unchanged, with its provenance, in `frontend/third-party/shadcn-signup-04/`; the page is `routes/ChangePasswordPage.tsx` with `features/auth/ChangePasswordForm.tsx`. |
+
+## Page blocks: Dashboardblocks (2026-12-05, issue #54)
+
+Dashboardblocks is a catalogue of blocks for shadcn/ui, installed with the same tool as GodUI and built from our own
+components. Its **free** blocks are MIT and may be used; its **Pro** blocks forbid a public repository and are never
+used (`frontend/third-party/dashboardblocks/PROVENANCE.md`). Only the free registry `@dashboardblocks` is declared in
+`components.json`.
+
+A block comes with the screen that uses it. The blocks chosen for the screens of MVP 1, after a review of the 255 free
+blocks:
+
+| Screen | Blocks |
+|---|---|
+| Reviewer page | `forms-06` choice cards (the answer), `error-pages-05` (unusable link), `error-pages-03` without its technical details (error), `comments-03` (two columns on a computer) |
+| Application frame | `app-shell-01` or `app-shell-04`, `command-menu-02`, `error-pages-01` |
+| Set-up of a site | `forms-03` wizard, `forms-02` side sheet, `forms-05` multi-select, `settings-01` members, `checklist-01` |
+| Sending a revision | `files-01` upload |
+| Follow-up | `data-table-06`, `page-header-04`, `pipeline-03` (to handle), `progress-kpi-02`, `alerts-04`, `schedule-03`, `states-03`, `states-04` |
+| Revision detail | `page-header-02`, `record-detail-02`, `activity-feed-02` (history) |
+
+Not taken: every Pro block (among them Approval Card); `states-01`, which brings the chart library `recharts` for a
+loading state (the GodUI `Skeleton` does it); the technical details of `error-pages-03`, which bring the code
+highlighter `shiki`; charts, billing, AI and maps, which match no screen.
+
+## PDF viewer: react-pdf (2026-12-05, issue #54)
+
+A phone does not show a PDF inside a page (one page on an iPhone, a download on Android), so the plan is drawn by
+PDF.js, the engine of Firefox, through react-pdf.
+
+| Package | Version | Licence | Published | Note |
+|---|---|---|---|---|
+| `react-pdf` | 11.1.0 | MIT (Wojciech Maj) | 2026-11-14 | `<Document>` and `<Page>` around PDF.js |
+| `pdfjs-dist` | 6.5.438 | Apache-2.0 (Mozilla), no NOTICE file | 2026-11-01 | 136 kB gzipped, and 378 kB for its worker |
+| `es-toolkit`, `merge-refs`, `make-cancellable-promise`, `make-event-props`, `tiny-invariant`, `warning`, `loose-envify` | | MIT | 2018 to 2026-11-14 | Small helpers of react-pdf |
+| `@napi-rs/canvas` and its platform builds | 1.2.1 | MIT | 2026-11-25 | Optional, for PDF.js outside a browser (Node); not part of the interface |
+
+Every licence text was read. The viewer is loaded on the reviewer's page only (`lazy` route), so the contractor's pages
+do not carry it.
 
 ## Our own components
 

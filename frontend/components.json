@@ -20,6 +20,7 @@
     "hooks": "@/hooks"
   },
   "registries": {
-    "@godui": "https://godui.design/r/{name}.json"
+    "@godui": "https://godui.design/r/{name}.json",
+    "@dashboardblocks": "https://www.dashboardblocks.com/r/{style}/{name}.json"
   }
 }

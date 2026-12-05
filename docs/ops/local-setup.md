@@ -134,6 +134,21 @@ application once with:
 
 then remove the arguments.
 
+## Test data for the reviewer page
+
+A script creates, through the API, a made-up site ready for the reviewer page: a project with its default statuses,
+a work package, two reviewers, a document and a revision with a three-page test plan, sent to both. It prints the
+reviewers' personal links. Nothing in it is real, and each run creates a new project.
+
+```
+cd frontend
+SEED_BASE_URL=http://localhost:8080 SEED_PASSWORD='<the passphrase of the first account>' npm run seed:review
+```
+
+`SEED_EMAIL` changes the account (default `admin@exemple.test`). With `SEED_SUPERSEDE=1` a second revision is sent
+afterwards, so the first links show a replaced revision. The links work with the development server too: replace
+the host by `localhost:5173`.
+
 ## Settings you may need
 
 | Setting | Default | Purpose |
