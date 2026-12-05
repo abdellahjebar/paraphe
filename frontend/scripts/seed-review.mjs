@@ -13,49 +13,53 @@
  *   SEED_SUPERSEDE  when "1", sends a second revision afterwards, so the first links show a replaced revision
  *
  * Each run creates a new project; nothing is changed or deleted.
+ *
+ * The end-to-end tests use the same data: they import `seedReview` and `signedInClient`.
  */
+import { pathToFileURL } from 'node:url'
 
-const BASE = (process.env.SEED_BASE_URL ?? 'http://localhost:8080').replace(/\/$/, '')
-const EMAIL = process.env.SEED_EMAIL ?? 'admin@exemple.test'
-const PASSWORD = process.env.SEED_PASSWORD
-const SUPERSEDE = process.env.SEED_SUPERSEDE === '1'
+/**
+ * A client of the API signed in as one account, with a minimal cookie jar: the session cookie and the CSRF cookie
+ * the server hands out. Its `call` throws with the server's code only, never a passphrase or a token.
+ */
+export async function signedInClient({ baseUrl, email, password }) {
+  const base = baseUrl.replace(/\/$/, '')
+  const cookies = new Map()
 
-if (!PASSWORD) {
-  console.error('SEED_PASSWORD is not set: give the passphrase of the account in the environment.')
-  process.exit(2)
-}
-
-/** A minimal cookie jar: the session cookie and the CSRF cookie the server hands out. */
-const cookies = new Map()
-
-function remember(response) {
-  for (const line of response.headers.getSetCookie()) {
-    const [pair] = line.split(';')
-    const separator = pair.indexOf('=')
-    cookies.set(pair.slice(0, separator), pair.slice(separator + 1))
+  function remember(response) {
+    for (const line of response.headers.getSetCookie()) {
+      const [pair] = line.split(';')
+      const separator = pair.indexOf('=')
+      cookies.set(pair.slice(0, separator), pair.slice(separator + 1))
+    }
   }
-}
 
-async function call(method, path, body) {
-  const headers = { Accept: 'application/json' }
-  if (cookies.size > 0) headers.Cookie = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ')
-  const csrf = cookies.get('XSRF-TOKEN')
-  if (method !== 'GET' && csrf) headers['X-XSRF-TOKEN'] = decodeURIComponent(csrf)
-  let payload
-  if (body instanceof FormData) payload = body
-  else if (body !== undefined) {
-    headers['Content-Type'] = 'application/json'
-    payload = JSON.stringify(body)
+  async function call(method, path, body) {
+    const headers = { Accept: 'application/json' }
+    if (cookies.size > 0) headers.Cookie = [...cookies].map(([name, value]) => `${name}=${value}`).join('; ')
+    const csrf = cookies.get('XSRF-TOKEN')
+    if (method !== 'GET' && csrf) headers['X-XSRF-TOKEN'] = decodeURIComponent(csrf)
+    let payload
+    if (body instanceof FormData) payload = body
+    else if (body !== undefined) {
+      headers['Content-Type'] = 'application/json'
+      payload = JSON.stringify(body)
+    }
+    const response = await fetch(base + path, { method, headers, body: payload, redirect: 'manual' })
+    remember(response)
+    const text = await response.text()
+    const data = text ? JSON.parse(text) : undefined
+    if (!response.ok && !(method === 'GET' && path === '/api/auth/me')) {
+      throw new Error(`${method} ${path} answered ${response.status} ${data?.code ?? ''}`.trim())
+    }
+    return data
   }
-  const response = await fetch(BASE + path, { method, headers, body: payload, redirect: 'manual' })
-  remember(response)
-  const text = await response.text()
-  const data = text ? JSON.parse(text) : undefined
-  if (!response.ok && !(method === 'GET' && path === '/api/auth/me')) {
-    // The server's code only, never a passphrase or a token.
-    throw new Error(`${method} ${path} answered ${response.status} ${data?.code ?? ''}`.trim())
-  }
-  return data
+
+  await call('GET', '/api/auth/me') // hands out the CSRF cookie
+  const me = await call('POST', '/api/auth/login', { email, password })
+  if (me.mustChangePassword)
+    throw new Error('This account must choose its own passphrase first, in the interface.')
+  return { call }
 }
 
 /** A small, valid PDF: three A3 landscape pages with a made-up shoring plan drawn in lines. */
@@ -98,7 +102,7 @@ function testPlan() {
   return new Blob([Buffer.from(pdf, 'latin1')], { type: 'application/pdf' })
 }
 
-async function sendRevision(projectId, documentId, label, reviewerIds) {
+async function sendRevision(call, projectId, documentId, label, reviewerIds) {
   const form = new FormData()
   form.append('file', testPlan(), `plan-etaiement-${label}.pdf`)
   form.append('label', label)
@@ -106,12 +110,12 @@ async function sendRevision(projectId, documentId, label, reviewerIds) {
   return call('POST', `/api/projects/${projectId}/documents/${documentId}/revisions`, form)
 }
 
-async function main() {
-  await call('GET', '/api/auth/me') // hands out the CSRF cookie
-  const me = await call('POST', '/api/auth/login', { email: EMAIL, password: PASSWORD })
-  if (me.mustChangePassword)
-    throw new Error('This account must choose its own passphrase first, in the interface.')
-
+/**
+ * Creates the made-up site and sends revision A to both reviewers, then revision B when `supersede` is set.
+ * Returns the project, the reviewers and, for each revision sent, its summary and the reviewers' links.
+ */
+export async function seedReview({ baseUrl, email, password, supersede = false }) {
+  const { call } = await signedInClient({ baseUrl, email, password })
   const stamp = new Date().toISOString().slice(0, 16).replace('T', ' ')
   const project = await call('POST', '/api/projects', { name: `Chantier de démonstration (${stamp})` })
   const p = `/api/projects/${project.id}`
@@ -132,31 +136,40 @@ async function main() {
   const reviewers = [control, engineering]
   const document = await call('POST', `${p}/documents`, { title: 'Plan d’étaiement', workPackage: '01' })
 
-  const first = await sendRevision(
-    project.id,
-    document.id,
-    'A',
-    reviewers.map((r) => r.id),
-  )
+  const ids = reviewers.map((r) => r.id)
+  const revisions = [await sendRevision(call, project.id, document.id, 'A', ids)]
+  if (supersede) revisions.push(await sendRevision(call, project.id, document.id, 'B', ids))
+  return { call, project, reviewers, revisions }
+}
+
+async function main() {
+  const password = process.env.SEED_PASSWORD
+  if (!password) {
+    console.error('SEED_PASSWORD is not set: give the passphrase of the account in the environment.')
+    process.exit(2)
+  }
+  const { project, reviewers, revisions } = await seedReview({
+    baseUrl: process.env.SEED_BASE_URL ?? 'http://localhost:8080',
+    email: process.env.SEED_EMAIL ?? 'admin@exemple.test',
+    password,
+    supersede: process.env.SEED_SUPERSEDE === '1',
+  })
+  const [first, second] = revisions
   console.log(`Project: ${project.name}`)
   console.log('Links of revision A:')
   for (const link of first.links) {
     const who = reviewers.find((r) => r.id === link.reviewerId)?.name ?? link.reviewerId
     console.log(`  ${who}: ${link.url}`)
   }
-  if (SUPERSEDE) {
-    const second = await sendRevision(
-      project.id,
-      document.id,
-      'B',
-      reviewers.map((r) => r.id),
-    )
+  if (second) {
     console.log('Revision B sent: the links above now show a replaced revision. Links of revision B:')
     for (const link of second.links) console.log(`  ${link.url}`)
   }
 }
 
-main().catch((error) => {
-  console.error(error.message)
-  process.exit(1)
-})
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((error) => {
+    console.error(error.message)
+    process.exit(1)
+  })
+}

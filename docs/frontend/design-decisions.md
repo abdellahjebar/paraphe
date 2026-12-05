@@ -69,6 +69,7 @@ its evidence is and what would change it.
 | 28 | The page shell is neutral: no document or company name in the title or in link previews. | Judgement, to test |
 | 29 | PDF: capped resolution, rendered on demand, with an "open in the phone's viewer" fallback. | To test on a large real plan |
 | 30 | No external font or script; strict content security policy. | Standard |
+| 56 | The reviewer has one page, on a phone and on a computer: the document, the plan, the answer. Once sent, the answer kept by the server replaces the form and can be changed while the link is valid. On a computer the plan and the answer sit side by side; the plan opens full screen like a real reader, with a "Répondre" button always in reach (issue #56). | Judgement, to test with a reviewer |
 
 ## Sending
 
