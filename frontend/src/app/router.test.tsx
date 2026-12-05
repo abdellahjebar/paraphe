@@ -193,12 +193,15 @@ describe('routes', () => {
     expect(screen.queryByLabelText('Adresse e-mail')).not.toBeInTheDocument()
   })
 
-  it('shows the reviewer page without asking about any session', async () => {
+  it('shows the reviewer page with the link alone, without asking about any session', async () => {
     const { calls } = server({ me: SIGNED_OUT })
     open('/relecture/jeton-secret-de-test')
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Relecture' })).toBeInTheDocument()
-    expect(calls).toEqual([])
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Ce lien ne fonctionne plus' }),
+    ).toBeInTheDocument()
+    expect(calls).toEqual(['GET /r/jeton-secret-de-test'])
+    expect(document.title).toBe('Relecture – Paraphe')
     expect(document.body).not.toHaveTextContent('jeton-secret-de-test')
   })
 

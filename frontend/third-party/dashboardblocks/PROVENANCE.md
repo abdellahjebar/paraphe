@@ -37,8 +37,14 @@ Other rules for every block taken:
 
 ## What is taken
 
-Nothing yet: each block comes with the screen that uses it, so that no unused code is kept. The planned blocks are listed in
-`docs/frontend/components.md`; this table is filled as they arrive.
+Each block comes with the screen that uses it, so that no unused code is kept. Every original is stored unchanged in
+`original/` (as `.tsx.txt`), read from the registry `https://www.dashboardblocks.com/r/new-york/{name}.json` on 2026-12-05.
+The part list, with what each part keeps and changes, is in `docs/frontend/components.md`; each file also says it in its
+header.
 
-| Block | Version | Where | What the project changes |
-| ----- | ------- | ----- | ------------------------ |
+| Block or primitive                                                                                        | Read on    | Where in Paraphe                                                                                                | What the project changes                                                                             |
+| --------------------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `forms-06`, `choice-cards`, `forms`                                                                       | 2026-12-05 | `src/components/dashboardblocks/choice-cards.tsx`, `forms.tsx`; `src/features/review/AnswerForm.tsx`            | Billing removed; answers from the server; no badge; 56 px cards, 16 px text; only the form hook kept |
+| `comments` (its `CommentComposer`)                                                                        | 2026-12-05 | `src/components/dashboardblocks/comment-composer.tsx`                                                           | Mentions, threads, reactions and its own form removed                                                |
+| `error-pages-05`, `error-pages-03`, `error-pages`                                                         | 2026-12-05 | `src/components/dashboardblocks/error-pages.tsx`; `src/features/review/LinkUnusable.tsx`, `PageUnavailable.tsx` | Sign-in links, error ID, support, status page and technical details removed; French texts            |
+| `page-header`, `status-label`, `details`, `value-change`, `announcements`, `record-detail`, `block-state` | 2026-12-05 | `src/components/dashboardblocks/`                                                                               | Only the parts used; theme colours; 16 px; spoken words from the page                                |
