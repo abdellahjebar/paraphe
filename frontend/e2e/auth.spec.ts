@@ -149,7 +149,7 @@ test.describe('sign-in against the real backend', () => {
 
     await page.goto('/relecture/un-jeton-de-test-qui-ne-sert-a-rien')
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Relecture' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Ce lien ne fonctionne plus' })).toBeVisible()
     expect(api).toEqual([])
     await expect(page.locator('body')).not.toContainText('un-jeton-de-test')
   })
