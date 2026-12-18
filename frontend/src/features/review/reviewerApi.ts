@@ -25,6 +25,26 @@ export function documentUrl(token: string): string {
 }
 
 /**
+ * The plan, read once as a file in memory: every reading of it is written in the audit log, so it is not read again
+ * when the page is, nor when the viewer is opened a second time. It has its own key for that reason: the page key is
+ * invalidated after an answer. The link is sent to our own origin only, with no cookie.
+ */
+export function usePlanFile(token: string, enabled: boolean) {
+  return useQuery({
+    queryKey: ['reviewer-plan', token] as const,
+    enabled,
+    queryFn: async () => {
+      const response = await fetch(documentUrl(token), { credentials: 'omit' })
+      if (!response.ok) throw new Error(`The plan answered ${response.status}`)
+      return response.blob()
+    },
+    staleTime: Infinity,
+    gcTime: Infinity,
+    retry: false,
+  })
+}
+
+/**
  * The server lists the statuses by code; the page offers them from the most favourable to the most blocking,
  * the order a reviewer reads a decision in. Statuses with the same effect keep their order.
  */

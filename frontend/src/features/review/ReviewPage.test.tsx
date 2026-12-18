@@ -1,12 +1,27 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useEffect } from 'react'
 import { createMemoryRouter } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import type { ReviewerPageData } from '@/features/review/reviewerApi'
 import { createQueryClient } from '@/lib/query'
 import { ReviewPage } from '@/routes/ReviewPage'
 import { accessibilityViolations } from '@/test/axe'
+
+/** PDF.js cannot draw in jsdom: the page drawn is stood in for by a line that says which page it is. */
+vi.mock('@/features/review/PdfPages', () => ({
+  default: function FakePdfPages({
+    pageNumber,
+    onLoaded,
+  }: {
+    pageNumber: number
+    onLoaded: (pages: number) => void
+  }) {
+    useEffect(() => onLoaded(3), [onLoaded])
+    return <div data-testid="pdf-page">Page dessinée {pageNumber}</div>
+  },
+}))
 
 /** axe reads the whole page: give it room on a busy machine, where the default 5 seconds can run out. */
 const AXE_TIMEOUT = 15_000
@@ -42,14 +57,26 @@ function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
 
+function pdf(): Response {
+  return new Response(new Blob(['%PDF-1.4 test'], { type: 'application/pdf' }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/pdf' },
+  })
+}
+
 type Answer = (request: Request) => Response | Promise<Response>
 
 /** A fake reviewer API. Each answer can be replaced; every request is kept, with its body. */
-function server(answers: { page?: Answer; seen?: Answer; opinion?: Answer } = {}) {
+function server(answers: { page?: Answer; seen?: Answer; opinion?: Answer; plan?: Answer } = {}) {
   const requests: { method: string; path: string; body?: unknown }[] = []
   vi.stubGlobal(
     'fetch',
-    vi.fn(async (request: Request) => {
+    vi.fn(async (request: Request | string) => {
+      // The page goes through the API client, which sends a Request; the plan is read with a plain address.
+      if (typeof request === 'string') {
+        requests.push({ method: 'GET', path: request })
+        return answers.plan?.(new Request(`http://localhost${request}`)) ?? pdf()
+      }
       const path = new URL(request.url).pathname
       const text = request.method === 'POST' ? await request.clone().text() : ''
       requests.push({ method: request.method, path, body: text ? JSON.parse(text) : undefined })
@@ -62,6 +89,19 @@ function server(answers: { page?: Answer; seen?: Answer; opinion?: Answer } = {}
   )
   return requests
 }
+
+/** A wide screen shows the plan next to the answer; a phone shows a card. */
+function screenIs(wide: boolean) {
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: wide,
+    media: query,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  }))
+}
+
+const planReads = (requests: ReturnType<typeof server>) =>
+  requests.filter((request) => request.path === `/r/${TOKEN}/document`)
 
 function open() {
   const router = createMemoryRouter([{ path: '/relecture/:token', Component: ReviewPage }], {
@@ -99,16 +139,6 @@ describe('reviewer page', () => {
     expect(document.title).toBe('Relecture – Paraphe')
   })
 
-  it('opens the plan in a new tab, from our own origin', async () => {
-    server()
-    open()
-
-    const link = await screen.findByRole('link', { name: 'Ouvrir le plan, nouvel onglet' })
-    expect(link).toHaveAttribute('href', `/r/${TOKEN}/document`)
-    expect(link).toHaveAttribute('target', '_blank')
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-  })
-
   it('never shows the link itself', async () => {
     server()
     open()
@@ -133,7 +163,8 @@ describe('reviewer page', () => {
     const { user } = open()
     await heading('Plan d’étaiement')
 
-    await user.tab() // the plan
+    await user.tab() // open the plan
+    await user.tab() // download the plan
     await user.tab() // the answers
     expect(screen.getByRole('radio', { name: 'Visé sans observation' })).toHaveFocus()
     await user.keyboard('{ArrowDown}')
@@ -359,4 +390,192 @@ describe('reviewer page', () => {
     },
     AXE_TIMEOUT,
   )
+  describe('the plan on a phone', () => {
+    beforeEach(() => screenIs(false))
+
+    it('shows a card with the format, and reads nothing until the plan is opened', async () => {
+      const requests = server()
+      open()
+      await heading('Plan d’étaiement')
+
+      expect(screen.getByRole('heading', { level: 2, name: 'Plan du document' })).toBeInTheDocument()
+      expect(screen.getByText('Format PDF')).toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Ouvrir le plan' })).toBeInTheDocument()
+      const download = screen.getByRole('link', { name: 'Télécharger le plan' })
+      expect(download).toHaveAttribute('href', `/r/${TOKEN}/document`)
+      expect(download).toHaveAttribute('download')
+      expect(planReads(requests)).toHaveLength(0)
+    })
+
+    it('opens the plan full screen, turns its pages and zooms, then tells its pages and size on the card', async () => {
+      const requests = server()
+      const { user } = open()
+      await heading('Plan d’étaiement')
+
+      await user.click(screen.getByRole('button', { name: 'Ouvrir le plan' }))
+      const viewer = await screen.findByRole('dialog', { name: 'Plan du document' })
+      expect(await within(viewer).findByText('Page 1 sur 3')).toBeInTheDocument()
+      expect(within(viewer).getByTestId('pdf-page')).toHaveTextContent('Page dessinée 1')
+      expect(within(viewer).getByRole('button', { name: 'Page précédente' })).toBeDisabled()
+
+      await user.click(within(viewer).getByRole('button', { name: 'Page suivante' }))
+      expect(within(viewer).getByText('Page 2 sur 3')).toBeInTheDocument()
+      expect(within(viewer).getByTestId('pdf-page')).toHaveTextContent('Page dessinée 2')
+      await user.click(within(viewer).getByRole('button', { name: 'Agrandir' }))
+      expect(within(viewer).getByText('Zoom 150 %')).toBeInTheDocument()
+      await user.click(within(viewer).getByRole('button', { name: 'Réduire' }))
+      expect(within(viewer).getByText('Zoom 100 %')).toBeInTheDocument()
+
+      await user.click(within(viewer).getByRole('button', { name: 'Fermer le plan' }))
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+      expect(screen.getByText(/3 pages · \d+ o/)).toBeInTheDocument()
+      expect(planReads(requests)).toHaveLength(1)
+    })
+
+    it('turns the pages with Page down and Page up', async () => {
+      server()
+      const { user } = open()
+      await heading('Plan d’étaiement')
+      await user.click(screen.getByRole('button', { name: 'Ouvrir le plan' }))
+      const viewer = await screen.findByRole('dialog', { name: 'Plan du document' })
+      await within(viewer).findByText('Page 1 sur 3')
+
+      within(viewer).getByRole('region', { name: 'Plan du document' }).focus()
+      await user.keyboard('{PageDown}{PageDown}{PageDown}')
+      expect(within(viewer).getByText('Page 3 sur 3')).toBeInTheDocument()
+      await user.keyboard('{PageUp}')
+      expect(within(viewer).getByText('Page 2 sur 3')).toBeInTheDocument()
+    })
+
+    it('reads the plan once, however many times it is opened', async () => {
+      const requests = server()
+      const { user } = open()
+      await heading('Plan d’étaiement')
+
+      for (let time = 0; time < 2; time += 1) {
+        await user.click(screen.getByRole('button', { name: 'Ouvrir le plan' }))
+        await screen.findByText('Page 1 sur 3')
+        await user.keyboard('{Escape}')
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      }
+      expect(planReads(requests)).toHaveLength(1)
+    })
+
+    it('says the page is seen when the plan is opened', async () => {
+      const requests = server()
+      const { user } = open()
+      await heading('Plan d’étaiement')
+      await user.click(screen.getByRole('button', { name: 'Ouvrir le plan' }))
+      await waitFor(() => expect(posts(requests, '/seen')).toHaveLength(1))
+    })
+
+    it('closes the viewer with "Répondre" and puts the focus on the answer', async () => {
+      server()
+      const { user } = open()
+      await heading('Plan d’étaiement')
+      await user.click(screen.getByRole('button', { name: 'Ouvrir le plan' }))
+      const viewer = await screen.findByRole('dialog', { name: 'Plan du document' })
+
+      await user.click(within(viewer).getByRole('button', { name: 'Répondre' }))
+
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+      expect(screen.getByRole('heading', { level: 2, name: 'Votre réponse' })).toHaveFocus()
+    })
+
+    it('gives the focus back to the button that opened the viewer when it is closed', async () => {
+      server()
+      const { user } = open()
+      await heading('Plan d’étaiement')
+      const opener = screen.getByRole('button', { name: 'Ouvrir le plan' })
+      await user.click(opener)
+      await screen.findByRole('dialog', { name: 'Plan du document' })
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(opener).toHaveFocus())
+    })
+
+    it('offers the download and the device viewer when the plan cannot be read, and still takes the answer', async () => {
+      const requests = server({ plan: () => json(500, { status: 500 }) })
+      const { user } = open()
+      await heading('Plan d’étaiement')
+      await user.click(screen.getByRole('button', { name: 'Ouvrir le plan' }))
+      const viewer = await screen.findByRole('dialog', { name: 'Plan du document' })
+
+      expect(await within(viewer).findByText(/Le plan ne peut pas s’afficher ici/)).toBeInTheDocument()
+      expect(within(viewer).getByRole('link', { name: 'Télécharger le plan' })).toHaveAttribute('download')
+      const device = within(viewer).getByRole('link', {
+        name: 'Ouvrir dans la visionneuse de l’appareil, nouvel onglet',
+      })
+      expect(device).toHaveAttribute('target', '_blank')
+      expect(within(viewer).getByRole('button', { name: 'Répondre' })).toBeInTheDocument()
+
+      await user.click(within(viewer).getByRole('button', { name: 'Répondre' }))
+      await user.click(await screen.findByRole('radio', { name: 'Visé sans observation' }))
+      await user.click(screen.getByRole('button', { name: 'Envoyer ma réponse' }))
+      await waitFor(() => expect(posts(requests, '/opinion')).toHaveLength(1))
+    })
+
+    it(
+      'has no automatic accessibility violation with the card, then with the viewer open',
+      async () => {
+        server()
+        const { user } = open()
+        await heading('Plan d’étaiement')
+        expect(await accessibilityViolations(document.body)).toEqual([])
+
+        await user.click(screen.getByRole('button', { name: 'Ouvrir le plan' }))
+        await screen.findByText('Page 1 sur 3')
+        expect(await accessibilityViolations(document.body)).toEqual([])
+      },
+      AXE_TIMEOUT * 2,
+    )
+  })
+
+  describe('the plan on a wide screen', () => {
+    beforeEach(() => screenIs(true))
+
+    it('shows the plan next to the answer at once, with no card', async () => {
+      const requests = server()
+      open()
+      await heading('Plan d’étaiement')
+
+      expect(await screen.findByText('Page 1 sur 3')).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: 'Plan du document' })).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Ouvrir le plan' })).not.toBeInTheDocument()
+      expect(screen.getByRole('radiogroup', { name: 'Votre réponse' })).toBeInTheDocument()
+      expect(planReads(requests)).toHaveLength(1)
+    })
+
+    it('does not read the plan again after an answer', async () => {
+      const requests = server()
+      const { user } = open()
+      await heading('Plan d’étaiement')
+      await screen.findByText('Page 1 sur 3')
+
+      await user.click(screen.getByRole('radio', { name: 'Visé sans observation' }))
+      await user.click(screen.getByRole('button', { name: 'Envoyer ma réponse' }))
+      await screen.findByText('Réponse enregistrée')
+
+      expect(planReads(requests)).toHaveLength(1)
+    })
+
+    it('says the plan cannot be shown, and still takes the answer', async () => {
+      server({ plan: () => json(500, { status: 500 }) })
+      open()
+      await heading('Plan d’étaiement')
+      expect(await screen.findByText(/Le plan ne peut pas s’afficher ici/)).toBeInTheDocument()
+      expect(screen.getByRole('radiogroup', { name: 'Votre réponse' })).toBeInTheDocument()
+    })
+
+    it(
+      'has no automatic accessibility violation with the plan shown',
+      async () => {
+        server()
+        const { container } = open()
+        await heading('Plan d’étaiement')
+        await screen.findByText('Page 1 sur 3')
+        expect(await accessibilityViolations(container)).toEqual([])
+      },
+      AXE_TIMEOUT,
+    )
+  })
 })
