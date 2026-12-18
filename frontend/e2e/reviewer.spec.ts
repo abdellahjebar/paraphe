@@ -95,4 +95,75 @@ test.describe('reviewer page against the real backend', () => {
     await page.goto(pathOf(fresh.url))
     await expect(page.getByRole('heading', { level: 1, name: 'Plan d’étaiement' })).toBeVisible()
   })
+  test.describe('the plan', () => {
+    /** What a refused script or worker would say: the content security policy must let the plan be drawn. */
+    function watchPolicy(page: Page) {
+      const violations: string[] = []
+      page.on('console', (message) => {
+        if (/content security policy|refused to/i.test(message.text())) violations.push(message.text())
+      })
+      return violations
+    }
+
+    test.describe('on a phone', () => {
+      test.use({ viewport: { width: 390, height: 844 } })
+
+      test('opens full screen, turns pages, zooms, and "Répondre" leads to the answer', async ({
+        page,
+        baseURL,
+      }) => {
+        const { revisions } = await seed(baseURL)
+        const reads: string[] = []
+        page.on('request', (request) => {
+          if (request.url().endsWith('/document')) reads.push(request.method())
+        })
+        const violations = watchPolicy(page)
+        await page.goto(pathOf(revisions[0]!.links[0]!.url))
+
+        await expect(page.getByText('Format PDF')).toBeVisible()
+        expect(reads).toHaveLength(0)
+        await page.getByRole('button', { name: 'Ouvrir le plan' }).click()
+
+        const viewer = page.getByRole('dialog', { name: 'Plan du document' })
+        // The first reading loads PDF.js: allow it more than the usual wait.
+        await expect(viewer.getByText('Page 1 sur 3')).toBeVisible({ timeout: 15_000 })
+        await expect(viewer.locator('canvas')).toBeVisible()
+        await viewer.getByRole('button', { name: 'Page suivante' }).click()
+        await expect(viewer.getByText('Page 2 sur 3')).toBeVisible()
+        await viewer.getByRole('button', { name: 'Agrandir' }).click()
+        await expect(viewer.getByText('Zoom 150 %')).toBeVisible()
+        await expect(viewer.locator('canvas')).toBeVisible()
+
+        await viewer.getByRole('button', { name: 'Répondre', exact: true }).click()
+        await expect(viewer).toBeHidden()
+        await expect(page.getByRole('heading', { level: 2, name: 'Votre réponse' })).toBeFocused()
+        await expect(page.getByText(/3 pages · /)).toBeVisible()
+
+        await choose(page, 'Visé sans observation')
+        await page.getByRole('button', { name: 'Envoyer ma réponse' }).click()
+        await expect(page.getByText('Réponse enregistrée')).toBeVisible()
+
+        expect(reads).toEqual(['GET'])
+        expect(violations).toEqual([])
+      })
+    })
+
+    test.describe('on a wide screen', () => {
+      test.use({ viewport: { width: 1440, height: 900 } })
+
+      test('shows the plan next to the answer, with no card', async ({ page, baseURL }) => {
+        const { revisions } = await seed(baseURL)
+        const violations = watchPolicy(page)
+        await page.goto(pathOf(revisions[0]!.links[0]!.url))
+
+        await expect(page.getByText('Page 1 sur 3')).toBeVisible({ timeout: 15_000 })
+        await expect(page.locator('canvas')).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Ouvrir le plan' })).toHaveCount(0)
+        await expect(page.getByRole('radiogroup', { name: 'Votre réponse' })).toBeVisible()
+        await page.getByRole('button', { name: 'Page suivante' }).click()
+        await expect(page.getByText('Page 2 sur 3')).toBeVisible()
+        expect(violations).toEqual([])
+      })
+    })
+  })
 })

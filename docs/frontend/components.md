@@ -118,6 +118,24 @@ added the `cn` package again: removed, as below.
 | `PropertyList`, `Property` | `record-detail` | A list of labelled values | Only these two (the rest brings the KPI parts); label above its value on a phone |
 | `Skeleton`, `SkeletonText` | `block-state` | The loading placeholders | Only these two |
 
+### Taken for the plan (2026-12-18, issue #56)
+
+Same method: the originals are kept unchanged in `frontend/third-party/dashboardblocks/original/`.
+
+| Part | From | Kept | Changed |
+|---|---|---|---|
+| `FileKindIcon` | `files` | The file icon on a muted square | Only its PDF kind, in Lucide; the dropzone, upload list and actions menu are left out |
+| Two-column layout | `comments-03` | The document on one side, a fixed 22 rem column on the other | Only the grid; from 64 rem wide, the answer column stays in view while the plan scrolls |
+
+Our own, built on shadcn `Dialog` and `react-pdf`: `PlanCard` (the phone card and its full-screen viewer, with an always
+visible "Répondre"), `PlanViewer` (one page at a time, previous and next, zoom, Page up and Page down), `PdfPages` (the only
+file that imports PDF.js, loaded on demand), `PlanUnavailable` (download and the device's own viewer). The plan is read once
+into memory and not again, because each reading is written in the audit log.
+
+Not taken: `resizable-split` (a new dependency for a handle the reviewer does not need), `panel-controls` and
+`shortcut-button` (global keys that would clash with typing), `attempt`, the mentions, reactions and avatars of `comments`,
+and `format` (English): sizes and dates go through our French formats.
+
 Not taken: every Pro block (among them Approval Card); `states-01`, which brings the chart library `recharts` for a
 loading state (the GodUI `Skeleton` does it); the technical details of `error-pages-03`, which bring the code
 highlighter `shiki`; charts, billing, AI and maps, which match no screen.

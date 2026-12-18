@@ -1,25 +1,26 @@
-import { FileTextIcon, TriangleAlertIcon } from 'lucide-react'
+import { TriangleAlertIcon } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Details } from '@/components/dashboardblocks/details'
 import { PageHeader, PageHeaderHeading } from '@/components/dashboardblocks/page-header'
 import { StatusLabel } from '@/components/dashboardblocks/status-label'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
-import { buttonVariants } from '@/components/ui/button'
 import { AnswerForm, type AnswerValues } from '@/features/review/AnswerForm'
 import { EFFECT_TONE, formatDate } from '@/features/review/format'
+import { PlanBody } from '@/features/review/PlanBody'
+import { PlanCard } from '@/features/review/PlanCard'
 import { RecordedAnswer } from '@/features/review/RecordedAnswer'
 import {
-  documentUrl,
   isUnusableLink,
   sortStatuses,
   useGiveOpinion,
   useMarkSeen,
+  usePlanFile,
   type ReviewerPageData,
 } from '@/features/review/reviewerApi'
+import { useMediaQuery } from '@/hooks/use-media-query'
 import { isApiError } from '@/lib/api/errors'
 import { errorMessage } from '@/lib/messages.fr'
 import { REVIEWER } from '@/lib/texts.fr'
-import { cn } from '@/lib/utils'
 
 interface ReviewScreenProps {
   token: string
@@ -27,6 +28,9 @@ interface ReviewScreenProps {
   /** The server refused the link while the page was open: read the page again, which then says so. */
   onLinkRefused: () => void
 }
+
+/** From this width the plan and the answer sit side by side. */
+const WIDE = '(min-width: 64rem)'
 
 const EMPTY: AnswerValues = { statusCode: '', comment: '' }
 
@@ -54,6 +58,16 @@ export function ReviewScreen({ token, page, onLinkRefused }: ReviewScreenProps) 
   const confirmationRef = useRef<HTMLDivElement>(null)
   const changeRef = useRef<HTMLButtonElement>(null)
   const headingId = useId()
+  const answerHeading = useRef<HTMLHeadingElement>(null)
+
+  // The plan: read at once on a wide screen, where it is shown; on a phone, when the reviewer opens it.
+  const wide = useMediaQuery(WIDE)
+  const [viewerOpen, setViewerOpen] = useState(false)
+  const [wanted, setWanted] = useState(false)
+  const plan = usePlanFile(token, wide || wanted)
+  const [pages, setPages] = useState<number>()
+  const [drawFailed, setDrawFailed] = useState(false)
+  const planFailed = plan.isError || drawFailed
 
   const markSeen = useMarkSeen(token)
   const seenSent = useRef(false)
@@ -64,6 +78,12 @@ export function ReviewScreen({ token, page, onLinkRefused }: ReviewScreenProps) 
     if (seenSent.current) return
     seenSent.current = true
     markSeen.mutate()
+  }
+
+  /** Where "Répondre" leads: the answer, whatever it shows (the form, or the answer kept). */
+  function goToAnswer() {
+    answerHeading.current?.focus()
+    answerHeading.current?.scrollIntoView?.({ block: 'start' })
   }
 
   useEffect(() => {
@@ -106,7 +126,7 @@ export function ReviewScreen({ token, page, onLinkRefused }: ReviewScreenProps) 
     : 'neutral'
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:py-10">
+    <main className="mx-auto flex w-full max-w-2xl flex-col gap-8 px-4 py-6 sm:py-10 lg:max-w-6xl">
       <PageHeader>
         <PageHeaderHeading
           wrap
@@ -131,54 +151,76 @@ export function ReviewScreen({ token, page, onLinkRefused }: ReviewScreenProps) 
         </Alert>
       )}
 
-      <a
-        href={documentUrl(token)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={firstGesture}
-        className={cn(buttonVariants({ variant: 'outline' }), 'h-11 w-fit px-5 text-base no-underline')}
-      >
-        <FileTextIcon aria-hidden="true" />
-        {REVIEWER.openPlan}
-        <span className="sr-only">, {REVIEWER.newTab}</span>
-      </a>
-
-      <section aria-labelledby={headingId} className="flex flex-col gap-4">
-        <h2 id={headingId} className="text-xl font-semibold">
-          {REVIEWER.answerTitle}
-        </h2>
-        {editing || !opinion ? (
-          <AnswerForm
-            statuses={statuses}
-            initial={opinion ? { statusCode: opinion.statusCode, comment: opinion.comment ?? '' } : EMPTY}
-            labelledBy={headingId}
-            onSend={send}
-            onFirstGesture={firstGesture}
-            focusOnMount={focusAnswer}
-            onCancel={
-              opinion
-                ? () => {
-                    pendingFocus.current = 'change'
-                    setEditing(false)
-                  }
-                : undefined
-            }
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start lg:gap-8">
+        {wide ? (
+          <PlanBody
+            token={token}
+            file={plan.data}
+            failed={planFailed}
+            onLoaded={setPages}
+            onFailed={() => setDrawFailed(true)}
+            onGesture={firstGesture}
+            className="rounded-lg border"
+            areaClassName="h-[calc(100dvh-14rem)] min-h-96"
           />
         ) : (
-          <RecordedAnswer
-            opinion={opinion}
-            tone={tone}
-            previousLabel={previousLabel}
-            confirmationRef={confirmationRef}
-            changeRef={changeRef}
-            onChange={() => {
-              setPreviousLabel(undefined)
-              setEditing(true)
-              setFocusAnswer(true)
+          <PlanCard
+            token={token}
+            open={viewerOpen}
+            onOpenChange={(open) => {
+              if (open) {
+                firstGesture()
+                setWanted(true)
+              }
+              setViewerOpen(open)
             }}
+            file={plan.data}
+            failed={planFailed}
+            pages={pages}
+            onLoaded={setPages}
+            onFailed={() => setDrawFailed(true)}
+            onGesture={firstGesture}
+            onAnswer={goToAnswer}
           />
         )}
-      </section>
+
+        <section aria-labelledby={headingId} className="flex flex-col gap-4 lg:sticky lg:top-6">
+          <h2 ref={answerHeading} id={headingId} tabIndex={-1} className="text-xl font-semibold outline-none">
+            {REVIEWER.answerTitle}
+          </h2>
+          {editing || !opinion ? (
+            <AnswerForm
+              statuses={statuses}
+              initial={opinion ? { statusCode: opinion.statusCode, comment: opinion.comment ?? '' } : EMPTY}
+              labelledBy={headingId}
+              onSend={send}
+              onFirstGesture={firstGesture}
+              focusOnMount={focusAnswer}
+              onCancel={
+                opinion
+                  ? () => {
+                      pendingFocus.current = 'change'
+                      setEditing(false)
+                    }
+                  : undefined
+              }
+            />
+          ) : (
+            <RecordedAnswer
+              opinion={opinion}
+              tone={tone}
+              previousLabel={previousLabel}
+              confirmationRef={confirmationRef}
+              changeRef={changeRef}
+              onChange={() => {
+                setPreviousLabel(undefined)
+                setEditing(true)
+                setFocusAnswer(true)
+              }}
+            />
+          )}
+        </section>
+      </div>
     </main>
   )
 }

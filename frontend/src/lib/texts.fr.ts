@@ -165,6 +165,11 @@ export const REVIEWER = {
   pageOf: (page: number, pages: number) => `Page ${page} sur ${pages}`,
   zoomIn: 'Agrandir',
   zoomOut: 'Réduire',
+  planTitle: 'Plan du document',
+  planKind: 'Format PDF',
+  planLoading: 'Chargement du plan en cours',
+  openInDeviceViewer: 'Ouvrir dans la visionneuse de l’appareil',
+  zoomLevel: (percent: number) => `Zoom ${percent} %`,
 } as const
 
 export const SESSION_WARNING = {
