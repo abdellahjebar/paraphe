@@ -165,7 +165,8 @@ export function AnswerForm({
             </>
           }
         />
-        <span id={shortcutId} className="sr-only">
+        {/* w-px!: Field makes its direct sr-only children as wide as their sentence, which scrolls the page sideways. */}
+        <span id={shortcutId} className="sr-only w-px!">
           {REVIEWER.shortcutHint}
         </span>
         <FieldError {...commentError} className="text-base" />

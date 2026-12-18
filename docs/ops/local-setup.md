@@ -69,6 +69,7 @@ export PARAPHE_BOOTSTRAP_PASSWORD='<a passphrase of your own, 15 characters or m
 export PARAPHE_ADMIN_CREATE_USER_EMAIL=nouvelle@exemple.test        # must choose its password at first sign-in
 export PARAPHE_ADMIN_CREATE_USER_PASSWORD='<another passphrase of your own>'
 export SESSION_IDLE_TIMEOUT=90s                                      # so the session expiry can be watched
+export PARAPHE_RATE_LIMIT_REVIEWER_REQUESTS_PER_MINUTE=1000              # the tests open reviewer links faster than the limit of 60 a minute
 ./mvnw spring-boot:run
 ```
 
@@ -95,7 +96,9 @@ To check the packaged jar instead of the development server (headers, cache, con
 `E2E_BASE_URL=http://localhost:8080 E2E_SERVED_BUILD=1 npm run e2e`. That is what the CI does; see [ci.md](ci.md).
 The tests also include an accessibility check with axe, in the light and the dark theme, on every page the interface offers.
 The reviewer page tests (`e2e/reviewer.spec.ts`) create their own made-up sites through the API, with the first account,
-the same way as the script below.
+the same way as the script below. `e2e/reviewer-checks.spec.ts` checks the same page with every way of using it: the
+keyboard alone, three widths and both themes with axe, 320 px wide and a phone held sideways, text spacing, reduced
+motion, a file that is not a PDF, and what the accessibility tree says.
 
 ## The two database roles
 

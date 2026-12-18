@@ -38,6 +38,7 @@ export function PlanBody({
   }
   return (
     <PlanViewer
+      token={token}
       file={file}
       onLoaded={onLoaded}
       onFailed={onFailed}

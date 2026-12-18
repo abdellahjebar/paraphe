@@ -19,7 +19,8 @@ Goal: a contractor runs a project, sends revisions, gets answers and sees the st
 | Append-only journal and per-revision history | done |
 | Generated and committed API contract | done |
 | Restricted database role for the application | done |
-| Web interface (follow-up screen, send, reviewer page) | **to do** |
+| Web interface: reviewer page (answer from a link, read the plan) | done, user test to do |
+| Web interface: follow-up screen and sending | **to do** |
 | Import of the existing spreadsheet | **to do** |
 | Deployment, backups | **to do** |
 | Pilot on one real project | **to do** |

@@ -1,7 +1,9 @@
-import { ChevronLeftIcon, ChevronRightIcon, MinusIcon, PlusIcon } from 'lucide-react'
+import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, MinusIcon, PlusIcon } from 'lucide-react'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Skeleton } from '@/components/dashboardblocks/block-state'
-import { Button } from '@/components/ui/button'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { PlanErrorBoundary } from '@/features/review/PlanErrorBoundary'
+import { documentUrl } from '@/features/review/reviewerApi'
 import { REVIEWER } from '@/lib/texts.fr'
 import { cn } from '@/lib/utils'
 
@@ -12,6 +14,8 @@ const ZOOMS = [1, 1.5, 2, 3] as const
 const FALLBACK_WIDTH = 600
 
 interface PlanViewerProps {
+  /** The reviewer's link: the plan can always be downloaded from here (decision 54). */
+  token: string
   file: Blob
   /** Said once the plan is read, with its page count. */
   onLoaded?: (pages: number) => void
@@ -29,6 +33,7 @@ interface PlanViewerProps {
  * buttons or with the Page up and Page down keys; the arrows keep scrolling a zoomed page.
  */
 export function PlanViewer({
+  token,
   file,
   onLoaded,
   onFailed,
@@ -95,6 +100,16 @@ export function PlanViewer({
           <ChevronRightIcon aria-hidden="true" />
         </Button>
         <span className="ms-auto flex items-center gap-2">
+          <a
+            href={documentUrl(token)}
+            download
+            aria-label={REVIEWER.downloadPlan}
+            title={REVIEWER.downloadPlan}
+            onClick={onGesture}
+            className={cn(buttonVariants({ variant: 'outline', size: 'icon' }), 'size-11 no-underline')}
+          >
+            <DownloadIcon aria-hidden="true" />
+          </a>
           <Button
             variant="outline"
             size="icon"
@@ -145,18 +160,21 @@ export function PlanViewer({
         {/* eslint-enable jsx-a11y/no-noninteractive-tabindex, jsx-a11y/no-noninteractive-element-interactions */}
         {!drawn && <Skeleton className="absolute inset-4 h-auto" />}
         <div className="mx-auto w-fit" aria-hidden={!drawn}>
-          <Suspense fallback={null}>
-            <PdfPages
-              file={file}
-              pageNumber={page}
-              width={Math.round(available * zoom)}
-              onLoaded={(count) => {
-                loaded(count)
-                setDrawn(true)
-              }}
-              onFailed={onFailed}
-            />
-          </Suspense>
+          <PlanErrorBoundary onError={onFailed}>
+            <Suspense fallback={null}>
+              <PdfPages
+                file={file}
+                pageNumber={page}
+                width={Math.round(available * zoom)}
+                label={REVIEWER.pageImage(page, last)}
+                onLoaded={(count) => {
+                  loaded(count)
+                  setDrawn(true)
+                }}
+                onFailed={onFailed}
+              />
+            </Suspense>
+          </PlanErrorBoundary>
         </div>
       </div>
     </div>

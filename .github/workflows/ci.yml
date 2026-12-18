@@ -107,6 +107,8 @@ jobs:
           PARAPHE_ADMIN_CREATE_USER_DISPLAY_NAME: Nouvelle Personne
           # Short, so that the session expiry can be seen in a test.
           SESSION_IDLE_TIMEOUT: 90s
+          # The tests open reviewer links far faster than a person does; production keeps its limit of 60 a minute.
+          PARAPHE_RATE_LIMIT_REVIEWER_REQUESTS_PER_MINUTE: 1000
         run: |
           nohup java -jar target/paraphe-backend-*.jar > "$RUNNER_TEMP/app.log" 2>&1 &
           for _ in $(seq 1 60); do

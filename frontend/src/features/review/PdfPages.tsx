@@ -18,12 +18,14 @@ interface PdfPagesProps {
   pageNumber: number
   /** The width of the page in CSS pixels. */
   width: number
+  /** What a screen reader says of the picture of the page. */
+  label: string
   onLoaded: (pages: number) => void
   onFailed: () => void
 }
 
 /** One page of the plan, drawn when it is shown: never the whole document at once. No text or link layer. */
-export default function PdfPages({ file, pageNumber, width, onLoaded, onFailed }: PdfPagesProps) {
+export default function PdfPages({ file, pageNumber, width, label, onLoaded, onFailed }: PdfPagesProps) {
   const ratio = Math.max(
     1,
     Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO, MAX_PIXELS_ACROSS / width),
@@ -42,6 +44,11 @@ export default function PdfPages({ file, pageNumber, width, onLoaded, onFailed }
         pageNumber={pageNumber}
         width={width}
         devicePixelRatio={ratio}
+        canvasRef={(canvas) => {
+          // The plan is a picture: without a name, a screen reader finds nothing here.
+          canvas?.setAttribute('role', 'img')
+          canvas?.setAttribute('aria-label', label)
+        }}
         renderTextLayer={false}
         renderAnnotationLayer={false}
         loading={null}
