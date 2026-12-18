@@ -69,6 +69,7 @@ export PARAPHE_BOOTSTRAP_PASSWORD='<a passphrase of your own, 15 characters or m
 export PARAPHE_ADMIN_CREATE_USER_EMAIL=nouvelle@exemple.test        # must choose its password at first sign-in
 export PARAPHE_ADMIN_CREATE_USER_PASSWORD='<another passphrase of your own>'
 export SESSION_IDLE_TIMEOUT=90s                                      # so the session expiry can be watched
+export PARAPHE_RATE_LIMIT_REVIEWER_REQUESTS_PER_MINUTE=1000              # the tests open reviewer links faster than the limit of 60 a minute
 ./mvnw spring-boot:run
 ```
 
