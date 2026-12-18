@@ -163,6 +163,7 @@ export const REVIEWER = {
   previousPage: 'Page précédente',
   nextPage: 'Page suivante',
   pageOf: (page: number, pages: number) => `Page ${page} sur ${pages}`,
+  pageImage: (page: number, pages: number) => `Plan, page ${page} sur ${pages}, en image`,
   zoomIn: 'Agrandir',
   zoomOut: 'Réduire',
   planTitle: 'Plan du document',

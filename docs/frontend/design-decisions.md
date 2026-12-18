@@ -121,6 +121,8 @@ All four were closed on 2026-10-15.
 | 53 | A multi-step action never asks again for something already given. | Standard (WCAG 3.3.7) |
 | 54 | Plans are usually untagged PDFs, so they cannot be made accessible from our side; the comment field and a download link are always offered. | Standard (tagged-PDF support in PDF.js), judgement |
 | 55 | "Opened" is a weak signal: a mail scanner that runs scripts can set it. It is shown as "link opened", never as proof that a person read the plan. | Judgement, see backend gaps |
+| 57 | A plan that cannot be drawn costs the plan only: whether the server fails, the file is not a PDF or PDF.js throws while drawing, the page keeps its answer form and offers the download and the device's own viewer. | Found by an end-to-end test (issue #57); it took the whole page down before |
+| 58 | The picture of a plan page has a name for screen readers ("Plan, page 2 sur 3, en image"), and the download link sits in the viewer's own controls, on a phone and on a computer, not only on the card. | Standard (WCAG 1.1.1), decision 54 |
 
 ## Backend gaps found while checking interaction
 
@@ -163,4 +165,5 @@ owner; its rules, origin and every change are in [brand.md](brand.md). The trade
 | Rendering on real Windows, Android and iOS devices | Device tests |
 | Direct sunlight, dark theme in practice | Tests in situ |
 | Reaction of the first user and two reviewers | Observation session |
+| What VoiceOver and TalkBack really say on the reviewer page | Device test: the end-to-end tests read the accessibility tree, not a screen reader |
 | Domain name for outbound e-mail | Owner decision, before the e-mail step |

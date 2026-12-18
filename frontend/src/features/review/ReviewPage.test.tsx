@@ -9,6 +9,9 @@ import { createQueryClient } from '@/lib/query'
 import { ReviewPage } from '@/routes/ReviewPage'
 import { accessibilityViolations } from '@/test/axe'
 
+/** What a file that is not a PDF does to PDF.js: it throws while drawing, as the real library does. */
+const drawing = vi.hoisted(() => ({ throws: false }))
+
 /** PDF.js cannot draw in jsdom: the page drawn is stood in for by a line that says which page it is. */
 vi.mock('@/features/review/PdfPages', () => ({
   default: function FakePdfPages({
@@ -18,6 +21,7 @@ vi.mock('@/features/review/PdfPages', () => ({
     pageNumber: number
     onLoaded: (pages: number) => void
   }) {
+    if (drawing.throws) throw new Error('InvalidPDFException')
     useEffect(() => onLoaded(3), [onLoaded])
     return <div data-testid="pdf-page">Page dessinée {pageNumber}</div>
   },
@@ -556,6 +560,38 @@ describe('reviewer page', () => {
       await screen.findByText('Réponse enregistrée')
 
       expect(planReads(requests)).toHaveLength(1)
+    })
+
+    describe('when PDF.js throws while drawing', () => {
+      let reported: ReturnType<typeof vi.spyOn>
+      beforeEach(() => {
+        drawing.throws = true
+        // React reports the error it hands to the boundary; the test checks what the reviewer sees instead.
+        reported = vi.spyOn(console, 'error').mockImplementation(() => {})
+      })
+      afterEach(() => {
+        drawing.throws = false
+        reported.mockRestore()
+      })
+
+      it('costs the plan only: the download is offered and the answer is still taken', async () => {
+        const requests = server()
+        const { user } = open()
+        await heading('Plan d’étaiement')
+        expect(await screen.findByText(/Le plan ne peut pas s’afficher ici/)).toBeInTheDocument()
+        expect(screen.getByRole('link', { name: 'Télécharger le plan' })).toHaveAttribute('download')
+        await user.click(screen.getByRole('radio', { name: 'Visé sans observation' }))
+        await user.click(screen.getByRole('button', { name: 'Envoyer ma réponse' }))
+        await waitFor(() => expect(posts(requests, '/opinion')).toHaveLength(1))
+      })
+    })
+
+    it('offers the download inside the viewer, next to the pages and the zoom', async () => {
+      server()
+      open()
+      await heading('Plan d’étaiement')
+      await screen.findByText('Page 1 sur 3')
+      expect(screen.getByRole('link', { name: 'Télécharger le plan' })).toHaveAttribute('download')
     })
 
     it('says the plan cannot be shown, and still takes the answer', async () => {

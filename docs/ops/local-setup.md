@@ -95,7 +95,9 @@ To check the packaged jar instead of the development server (headers, cache, con
 `E2E_BASE_URL=http://localhost:8080 E2E_SERVED_BUILD=1 npm run e2e`. That is what the CI does; see [ci.md](ci.md).
 The tests also include an accessibility check with axe, in the light and the dark theme, on every page the interface offers.
 The reviewer page tests (`e2e/reviewer.spec.ts`) create their own made-up sites through the API, with the first account,
-the same way as the script below.
+the same way as the script below. `e2e/reviewer-checks.spec.ts` checks the same page with every way of using it: the
+keyboard alone, three widths and both themes with axe, 320 px wide and a phone held sideways, text spacing, reduced
+motion, a file that is not a PDF, and what the accessibility tree says.
 
 ## The two database roles
 

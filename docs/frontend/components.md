@@ -174,8 +174,14 @@ do not carry it.
 | ReviewScreen | `features/review/` | The reviewer's one page (decision 56): the document and its revision, the plan to open, then the answer, as a form the first time and as the kept answer afterwards. Says the page is seen after the first real gesture only |
 | AnswerForm | `features/review/` | The answer (`ChoiceCards`, most favourable first) and the comment (`CommentComposer`, count, nothing cut when pasted), sent together, once; nothing typed is lost when the network fails |
 | RecordedAnswer | `features/review/` | The answer the server kept, with its date, left on screen (decision 46); the old and new answer after a change; takes the focus once sent |
+| PlanErrorBoundary | `features/review/` | Around the one component that draws the PDF: when PDF.js throws while drawing (a file that is not a PDF), the plan is replaced by the download and the device viewer, and the page and its answer stay (decision 57) |
 | LinkUnusable, PageUnavailable, ReviewLoading | `features/review/` | A refused link (decision 26), a page that could not be read with a retry, and the shape of the page while it loads |
 | SessionWatcher | `features/auth/` | Keeps the session alive while the person works, warns two minutes before the end with a countdown, follows the other tabs |
+
+Two things found by the checks of issue #57, worth knowing before reusing these parts:
+
+- `Field` makes its direct `sr-only` children `w-auto`, so a hidden sentence is as wide as its text and scrolls the page sideways on a narrow screen. A hidden hint put directly in a `Field` carries `w-px!`.
+- A unit test that replaces PDF.js by a stand-in cannot see what PDF.js does with a bad file. That is why the bad-file case is also an end-to-end test.
 
 ## What the command-line tool added that we did not keep
 
