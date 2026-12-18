@@ -25,7 +25,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 const PUBLIC_PAGES = [
   { name: 'sign-in', path: '/connexion', heading: 'Connexion' },
   { name: 'unknown address', path: '/une/adresse/inconnue', heading: 'Cette page n’existe pas' },
-  { name: 'reviewer page (placeholder)', path: '/relecture/un-jeton-de-test', heading: 'Relecture' },
+  { name: 'reviewer page, unusable link', path: '/relecture/un-jeton-de-test', heading: 'Ce lien ne fonctionne plus' },
 ]
 
 async function scan(page: Page) {

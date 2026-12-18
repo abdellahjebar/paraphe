@@ -87,7 +87,7 @@ test('draws and runs the whole interface without a single policy violation', asy
   await expect(page.getByRole('menuitemradio', { name: 'Clair' })).toBeVisible()
   await page.keyboard.press('Escape')
   await page.goto('/relecture/un-jeton-de-test')
-  await expect(page.getByRole('heading', { level: 1, name: 'Relecture' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Ce lien ne fonctionne plus' })).toBeVisible()
   await page.goto('/une/adresse/inconnue')
   await expect(page.getByRole('heading', { level: 1, name: 'Cette page n’existe pas' })).toBeVisible()
 

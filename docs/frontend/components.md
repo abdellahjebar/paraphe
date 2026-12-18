@@ -99,6 +99,25 @@ blocks:
 | Follow-up | `data-table-06`, `page-header-04`, `pipeline-03` (to handle), `progress-kpi-02`, `alerts-04`, `schedule-03`, `states-03`, `states-04` |
 | Revision detail | `page-header-02`, `record-detail-02`, `activity-feed-02` (history) |
 
+### Taken for the reviewer page (2026-12-05, issue #55)
+
+Installed with `npx shadcn@4.23.1 add` (versions at least a week old) or, for a part of a larger file, copied by hand. Each
+original is kept unchanged in `frontend/third-party/dashboardblocks/original/` (as `.tsx.txt`, so it is neither built nor
+linted); each file in `src/components/dashboardblocks/` says in its header what it keeps and what it changes. The tool
+added the `cn` package again: removed, as below.
+
+| Part | From | Kept | Changed |
+|---|---|---|---|
+| `ChoiceCards` | `choice-cards`, through `forms-06` | Cards on native radio inputs in a real `radiogroup` (decision 50) | No badge (it brought `tag` and the English number format); 56 px cards (decision 24), 16 px text (decision 10); the chosen card is outlined and shows the focus ring |
+| `useSimpleForm` | `forms` | The form state: checked on blur and on send, refusals shown at the field, focus on the first field in error (decision 38) | Only the hook is kept; typed for strict index checks |
+| `CommentComposer` | `comments` | The text box with its bar (count, buttons), Control or Command and Enter to send, Escape to cancel | No mentions, avatars, threads or reactions; no form of its own, so the comment is sent with the answer; 16 px |
+| `ErrorPageLayout` | `error-pages`, through `error-pages-05` and `error-pages-03` | The full-page frame | No duration helper (English). `error-pages-05` loses its sign-in links, `error-pages-03` its code, error ID, support and technical details (and so `shiki`) |
+| `PageHeader`, `PageHeaderHeading` | `page-header` | The heading with a badge and a line of facts | No actions, tabs or menu; 16 px description |
+| `StatusLabel` | `status-label` | A status as a coloured word | Colours of our theme (`success`, `warning`, `destructive`, `info`) instead of Tailwind's palette; 16 px |
+| `Details`, `ValueChange`, `Announcements` | `details`, `value-change`, `announcements` | Facts joined by a dot screen readers skip; old then new value; messages read once | `ValueChange` takes its spoken words ("avant :", "maintenant :") from the page |
+| `PropertyList`, `Property` | `record-detail` | A list of labelled values | Only these two (the rest brings the KPI parts); label above its value on a phone |
+| `Skeleton`, `SkeletonText` | `block-state` | The loading placeholders | Only these two |
+
 Not taken: every Pro block (among them Approval Card); `states-01`, which brings the chart library `recharts` for a
 loading state (the GodUI `Skeleton` does it); the technical details of `error-pages-03`, which bring the code
 highlighter `shiki`; charts, billing, AI and maps, which match no screen.
@@ -134,6 +153,10 @@ do not carry it.
 | SkipLink | `components/app/` | First stop of the keyboard, leads past the header to the content |
 | PageHeader | `components/app/` | Breadcrumb, the single `h1` of the page, and its actions |
 | AppLayout, MainNav, MobileNav, UserMenu | `app/`, `features/shell/` | The shell: skip link, header, navigation, account menu with theme and sign-out, focus moved to the content on each page change |
+| ReviewScreen | `features/review/` | The reviewer's one page (decision 56): the document and its revision, the plan to open, then the answer, as a form the first time and as the kept answer afterwards. Says the page is seen after the first real gesture only |
+| AnswerForm | `features/review/` | The answer (`ChoiceCards`, most favourable first) and the comment (`CommentComposer`, count, nothing cut when pasted), sent together, once; nothing typed is lost when the network fails |
+| RecordedAnswer | `features/review/` | The answer the server kept, with its date, left on screen (decision 46); the old and new answer after a change; takes the focus once sent |
+| LinkUnusable, PageUnavailable, ReviewLoading | `features/review/` | A refused link (decision 26), a page that could not be read with a retry, and the shape of the page while it loads |
 | SessionWatcher | `features/auth/` | Keeps the session alive while the person works, warns two minutes before the end with a countdown, follows the other tabs |
 
 ## What the command-line tool added that we did not keep

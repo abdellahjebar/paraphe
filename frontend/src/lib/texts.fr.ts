@@ -120,9 +120,28 @@ export const REVIEWER = {
   },
   commentLabel: 'Commentaire',
   commentHint: 'Facultatif. Vos observations, telles que vous les écririez sur le plan.',
-  commentTooLong: (max: number) => `Le commentaire ne doit pas dépasser ${max} caractères.`,
+  commentTooLong: (max: string) => `Le commentaire ne doit pas dépasser ${max} caractères.`,
+  /** Under the comment, shown: "52 / 5 000". The numbers come formatted. */
+  commentCount: (used: string, max: string) => `${used} / ${max}`,
+  /** Read to screen readers a moment after typing stops, near the limit only. */
+  commentRemaining: (left: string) => `${left} caractères restants`,
+  commentOver: (over: string) => `${over} caractères de trop`,
+  /** Read with the comment box, never shown. */
+  shortcutHint: 'Contrôle et Entrée envoient aussi votre réponse.',
   submit: 'Envoyer ma réponse',
   submitting: 'Envoi de votre réponse en cours',
+  sending: 'Envoi en cours',
+  cancelChange: 'Annuler',
+  newTab: 'nouvel onglet',
+  supersededBadge: 'Indice remplacé',
+  summaryAnswer: 'Réponse',
+  summaryComment: 'Commentaire',
+  summaryGiven: 'Donnée le',
+  noComment: 'Aucun commentaire',
+  /** Read before the previous and the new answer, after a change: "avant : …, maintenant : …". */
+  changedFrom: 'avant :',
+  changedTo: 'maintenant :',
+  recordedAnnounce: (label: string) => `Réponse enregistrée : ${label}.`,
   recordedTitle: 'Réponse enregistrée',
   recordedAt: (date: string, time: string) => `Le ${date} à ${time}`,
   recordedHint:
