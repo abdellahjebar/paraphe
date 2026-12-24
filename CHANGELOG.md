@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.2.0](https://github.com/abdellahjebar/paraphe/compare/v0.1.0...v0.2.0) (2026-12-24)
+
+
+### Features
+
+* **frontend:** answer from the reviewer page ([2c7f2c7](https://github.com/abdellahjebar/paraphe/commit/2c7f2c7efc730430ba46adcb7e9f58b13ee4269f)), closes [#55](https://github.com/abdellahjebar/paraphe/issues/55)
+* **frontend:** check the reviewer page with every way of using it ([148de9e](https://github.com/abdellahjebar/paraphe/commit/148de9e3be06a0f56f11dd29fae17624b7060a1b)), closes [#57](https://github.com/abdellahjebar/paraphe/issues/57)
+* **frontend:** prepare the reviewer page ([2192ab2](https://github.com/abdellahjebar/paraphe/commit/2192ab20e65a0643e3186d9c2df0e532182da4be)), closes [#54](https://github.com/abdellahjebar/paraphe/issues/54)
+* **frontend:** read the plan from the reviewer page ([cb0ec2f](https://github.com/abdellahjebar/paraphe/commit/cb0ec2fdef529b108d26f054b3f5ce41236bb5df)), closes [#56](https://github.com/abdellahjebar/paraphe/issues/56)
+
+
+### Bug fixes
+
+* **frontend:** name the account button by the text it shows ([1a47f47](https://github.com/abdellahjebar/paraphe/commit/1a47f4771e1b526d092c084b38d5ca8e4c2bd80c)), closes [#51](https://github.com/abdellahjebar/paraphe/issues/51)
+
 ## 0.1.0 (2026-12-05)
 
 
